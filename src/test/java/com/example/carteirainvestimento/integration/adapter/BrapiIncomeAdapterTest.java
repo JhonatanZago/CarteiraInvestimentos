@@ -104,4 +104,110 @@ class BrapiIncomeAdapterTest {
         assertThat(adapter.buscarDividendos(List.of())).isEmpty();
         server.verify();
     }
+
+    @Test
+    void handlesEmptyV2AndPartialLegacyFailuresWithoutLosingValidEvents() {
+        RestClient.Builder builder = builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        var adapter = new BrapiIncomeAdapter(properties(""), builder);
+        server.expect(requestTo("https://brapi.test/api/quote/A?dividends=true"))
+                .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
+        server.expect(requestTo("https://brapi.test/api/quote/B?dividends=true"))
+                .andRespond(withSuccess("{" + "\"results\":[{" + "\"symbol\":\"B\",\"dividendsData\":{\"cashDividends\":[{" +
+                        "\"rate\":1,\"paymentDate\":\"2026-09-01T00:00:00Z\"}]}}]}", MediaType.APPLICATION_JSON));
+        var result = adapter.buscarDividendos(List.of("A", "B"));
+        assertThat(result).containsKey("B").doesNotContainKey("A");
+        assertThat(result.get("B")).hasSize(1);
+
+        server.reset();
+        server.expect(requestTo("https://brapi.test/api/quote/NONE?dividends=true"))
+                .andRespond(withSuccess("{" + "\"results\":[]}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/dividends?symbols=NONE"))
+                .andRespond(withSuccess("{" + "\"results\":[]}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://brapi.test/api/quote/NONE?dividends=true"))
+                .andRespond(withSuccess("{" + "\"results\":[{" + "\"dividendsData\":{\"cashDividends\":[{" +
+                        "\"rate\":2,\"paymentDate\":\"2026-09-02T00:00:00Z\"}]}}]}", MediaType.APPLICATION_JSON));
+        assertThat(adapter.buscarDividendos(List.of("NONE")).get("NONE")).hasSize(1);
+    }
+
+    @Test
+    void ignoresInvalidDividendItemsAndMalformedPayloads() {
+        RestClient.Builder builder = builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        var adapter = new BrapiIncomeAdapter(properties("token"), builder);
+        server.expect(requestTo("https://brapi.test/api/quote/X?dividends=true"))
+                .andRespond(withSuccess("{" + "\"results\":[{" + "\"dividendsData\":{\"cashDividends\":[{" +
+                        "\"rate\":-1,\"paymentDate\":\"2026-09-01\"},{\"rate\":1,\"paymentDate\":null}]}}]}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/dividends?symbols=X"))
+                .andRespond(withSuccess("{\"results\":[{\"symbol\":\"X\",\"data\":{\"cashDividends\":[{\"rate\":-1,\"paymentDate\":\"2026-09-01\"}]}}]}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://brapi.test/api/quote/X?dividends=true"))
+                .andRespond(withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
+        assertThat(adapter.buscarDividendos("X")).isEmpty();
+    }
+
+    @Test
+    void queriesV2WithoutAuthorizationWhenLegacyHasNoEvents() {
+        RestClient.Builder builder = builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        var adapter = new BrapiIncomeAdapter(properties(""), builder);
+        server.expect(requestTo("https://brapi.test/api/quote/VALE3?dividends=true"))
+                .andRespond(withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/dividends?symbols=VALE3"))
+                .andRespond(withSuccess("""
+                        {"results":[{"symbol":"VALE3","data":{"cashDividends":[
+                          {"rate":0.75,"paymentDate":"2026-09-03T00:00:00Z"}]}}]}
+                        """, MediaType.APPLICATION_JSON));
+
+        var events = adapter.buscarDividendos("VALE3");
+
+        assertThat(events).singleElement().satisfies(event -> {
+            assertThat(event.ticker()).isEqualTo("VALE3");
+            assertThat(event.valorPorAcao()).isEqualByComparingTo("0.75");
+        });
+        server.verify();
+    }
+
+    @Test
+    void ignoresV2PayloadWithoutArrayAndKeepsOtherTickerEvents() {
+        RestClient.Builder builder = builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        var adapter = new BrapiIncomeAdapter(properties("token"), builder);
+        server.expect(requestTo("https://brapi.test/api/quote/A?dividends=true"))
+                .andRespond(withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://brapi.test/api/quote/B?dividends=true"))
+                .andRespond(withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/dividends?symbols=A,B"))
+                .andRespond(withSuccess("{\"results\":[{\"symbol\":\"A\"},{\"symbol\":\"B\",\"data\":{\"cashDividends\":[{\"rate\":1,\"paymentDate\":\"2026-09-01T00:00:00Z\"}]}}]}", MediaType.APPLICATION_JSON));
+
+        var result = adapter.buscarDividendos(List.of("A", "B"));
+
+        assertThat(result).containsKey("B").doesNotContainKey("A");
+        assertThat(result.get("B")).hasSize(1);
+    }
+
+    @Test
+    void retriesV2WithoutAuthorizationWhenAuthenticatedAndLegacyFallbackAreUnavailable() {
+        RestClient.Builder builder = builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        var adapter = new BrapiIncomeAdapter(properties("token"), builder);
+
+        server.expect(requestTo("https://brapi.test/api/quote/AAPL?dividends=true"))
+                .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/dividends?symbols=AAPL"))
+                .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+        server.expect(request -> {
+                    assertThat(request.getURI().getPath()).isEqualTo("/api/quote/AAPL");
+                    assertThat(request.getURI().getQuery()).contains("dividends=true");
+                })
+                .andRespond(withStatus(HttpStatus.INTERNAL_SERVER_ERROR));
+        server.expect(request -> {
+                    assertThat(request.getURI().getPath()).isEqualTo("/api/v2/stocks/dividends");
+                    assertThat(request.getURI().getQuery()).contains("symbols=AAPL");
+                    assertThat(request.getHeaders().getFirst("Authorization")).isNull();
+                })
+                .andRespond(withSuccess("{\"results\":[{\"symbol\":\"AAPL\",\"data\":{\"cashDividends\":[{\"rate\":1,\"paymentDate\":\"2026-09-01T00:00:00Z\"}]}}]}", MediaType.APPLICATION_JSON));
+
+        assertThat(adapter.buscarDividendos(List.of("AAPL"))).containsKey("AAPL");
+        server.verify();
+    }
 }

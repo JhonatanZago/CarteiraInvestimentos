@@ -44,10 +44,16 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isNotFound()).andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/error/409"))
                 .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("DUPLICATE_RESOURCE"));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/error/409-use"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("ASSET_IN_USE"));
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/error/422"))
                 .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("ASSET_MARKET_MISMATCH"));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/error/422-country"))
+                .andExpect(status().isUnprocessableEntity()).andExpect(jsonPath("$.code").value("ASSET_COUNTRY_MISMATCH"));
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/error/502"))
                 .andExpect(status().isBadGateway()).andExpect(jsonPath("$.code").value("EXTERNAL_INTEGRATION_ERROR"));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/error/503"))
+                .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("PROVIDER_UNAUTHORIZED"));
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/error/500"))
                 .andExpect(status().isInternalServerError()).andExpect(jsonPath("$.code").value("INTERNAL_ERROR"))
                 .andExpect(jsonPath("$.message").value("An unexpected error occurred"))
@@ -63,10 +69,16 @@ class GlobalExceptionHandlerTest {
         void notFound() { throw new ResourceNotFoundException("missing"); }
         @org.springframework.web.bind.annotation.GetMapping("/error/409")
         void conflict() { throw new DuplicateResourceException("duplicate"); }
+        @org.springframework.web.bind.annotation.GetMapping("/error/409-use")
+        void inUse() { throw new AssetInUseException("in use"); }
         @org.springframework.web.bind.annotation.GetMapping("/error/422")
         void mismatch() { throw new AssetMarketMismatchException("market mismatch"); }
+        @org.springframework.web.bind.annotation.GetMapping("/error/422-country")
+        void countryMismatch() { throw new AssetCountryMismatchException("country mismatch"); }
         @org.springframework.web.bind.annotation.GetMapping("/error/502")
         void external() { throw new ExternalIntegrationException("provider failed"); }
+        @org.springframework.web.bind.annotation.GetMapping("/error/503")
+        void providerUnauthorized() { throw new ProviderUnauthorizedException("provider unauthorized"); }
         @org.springframework.web.bind.annotation.GetMapping("/error/500")
         void unexpected() { throw new RuntimeException("secret-token=do-not-leak"); }
 

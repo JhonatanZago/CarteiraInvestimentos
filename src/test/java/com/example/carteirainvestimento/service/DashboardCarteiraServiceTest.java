@@ -226,6 +226,36 @@ class DashboardCarteiraServiceTest {
         assertThat(dashboard.composicao().getFirst().precoMedio()).isEqualByComparingTo("10");
     }
 
+    @Test
+    void reportsEstimatedConversionAndUnsupportedForeignCurrencyAsUnavailable() {
+        when(carteiras.existsById(1L)).thenReturn(true);
+        when(exchangeRates.usdToBrlContext()).thenReturn(ContextoMonetario.available(
+                Moeda.USD, Moeda.BRL, BigDecimal.ONE, new BigDecimal("5"), new BigDecimal("5"),
+                OffsetDateTime.now(ZoneOffset.UTC), "FX"));
+        AtivoCarteira estimated = posicao("1", "10", "12", OffsetDateTime.now(ZoneOffset.UTC), Moeda.USD);
+        AtivoCarteira unsupported = posicao("1", "10", "12", OffsetDateTime.now(ZoneOffset.UTC), Moeda.EUR);
+        when(ativos.findByCarteiraId(1L)).thenReturn(List.of(estimated, unsupported));
+        service = new DashboardCarteiraService(carteiras, ativos, exchangeRates);
+        var result = service.analisarMoedas(1L);
+        assertThat(result.mensagemCambio()).isEqualTo("Conversao cambial indisponivel");
+        assertThat(result.exposicoes()).hasSize(2);
+    }
+
+    @Test
+    void reportsEstimatedMessageWhenAllConversionsAreAvailableButHistoryIsEstimated() {
+        when(carteiras.existsById(1L)).thenReturn(true);
+        when(exchangeRates.usdToBrlContext()).thenReturn(ContextoMonetario.available(
+                Moeda.USD, Moeda.BRL, BigDecimal.ONE, new BigDecimal("5"), new BigDecimal("5"),
+                OffsetDateTime.now(ZoneOffset.UTC), "FX"));
+        AtivoCarteira estimated = posicao("1", "10", "12", OffsetDateTime.now(ZoneOffset.UTC), Moeda.USD);
+        estimated.setCambioHistoricoComprovado(false);
+        when(ativos.findByCarteiraId(1L)).thenReturn(List.of(estimated));
+        service = new DashboardCarteiraService(carteiras, ativos, exchangeRates);
+
+        assertThat(service.analisarMoedas(1L).mensagemCambio())
+                .isEqualTo("Conversao cambial estimada: historico da compra nao comprovado");
+    }
+
     private MovimentacaoFinanceira movimento(TipoMovimentacao tipo, String quantidade, String preco) {
         MovimentacaoFinanceira movimento = new MovimentacaoFinanceira();
         movimento.setTipo(tipo);

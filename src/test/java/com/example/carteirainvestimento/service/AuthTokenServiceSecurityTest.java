@@ -95,6 +95,14 @@ class AuthTokenServiceSecurityTest {
         assertFalse(error.getMessage().contains(secret));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"password", "secret", "change-this-value-please"})
+    void rejectsAdditionalUnsafePlaceholderSecrets(String secret) {
+        MockEnvironment environment = new MockEnvironment().withProperty("spring.profiles.active", "prod");
+        assertThrows(IllegalStateException.class, () -> new AuthTokenService(
+                new AuthProperties(secret, true, "Lax", "/api/v1/auth"), environment));
+    }
+
     @Test
     void rejectsMalformedClaimsAndNonHmacAlgorithmTokens() {
         MockEnvironment environment = new MockEnvironment().withProperty("spring.profiles.active", "test");
@@ -146,5 +154,15 @@ class AuthTokenServiceSecurityTest {
                 new AuthProperties(secret, "outro-emissor", false, "Lax", "/api/v1/auth"), environment);
 
         assertNull(expectedIssuer.userId(unexpectedIssuer.accessToken(42L, 60)));
+    }
+
+    @Test
+    void requiresSecureRefreshCookieOutsideLocalProfilesAndDefaultsNullRoleToUser() {
+        MockEnvironment prod = new MockEnvironment().withProperty("spring.profiles.active", "prod");
+        assertThrows(IllegalStateException.class, () -> new AuthTokenService(
+                new AuthProperties("abcdefghijklmnopqrstuvwxyz123456", false, "Lax", "/api/v1/auth"), prod));
+        MockEnvironment test = new MockEnvironment().withProperty("spring.profiles.active", "test");
+        AuthTokenService tokens = new AuthTokenService(new AuthProperties("", false, "Lax", "/api/v1/auth"), test);
+        assertEquals(42L, tokens.userId(tokens.accessToken(42L, null, 60)));
     }
 }

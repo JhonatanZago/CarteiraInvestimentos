@@ -441,9 +441,9 @@ ViaCEP
 
 ---
 
-### 🇺🇸 Alpha Vantage / Twelve Data
+### 🇺🇸 Twelve Data
 
-Serviços considerados no projeto para consulta de informações relacionadas ao mercado internacional.
+Fonte única do projeto para cotações de ações do mercado internacional.
 
 Esses serviços podem exigir API Key e possuir limites de requisições dependendo do plano utilizado.
 
@@ -555,7 +555,6 @@ Exemplo:
 
 ```env
 BRAPI_TOKEN=
-ALPHA_VANTAGE_API_KEY=
 TWELVE_DATA_API_KEY=
 ```
 
@@ -609,6 +608,24 @@ Revalidação empresarial:
 ```http
 POST /api/v1/corretoras/{id}/revalidacao-empresarial
 ```
+
+### Administração e permissões
+
+As rotas administrativas exigem JWT com perfil `ADMIN`. Usuários `USER` podem consultar corretoras, mas recebem `403` em alterações. O isolamento de carteiras continua valendo também para `ADMIN`: uma carteira de outro usuário responde `404`.
+
+```text
+GET    /api/v1/admin/usuarios
+POST   /api/v1/admin/usuarios
+PUT    /api/v1/admin/usuarios/{id}
+PATCH  /api/v1/admin/usuarios/{id}/status
+PUT    /api/v1/admin/usuarios/{id}/senha
+POST   /api/v1/corretoras
+PUT    /api/v1/corretoras/{id}
+POST   /api/v1/corretoras/{id}/revalidacao-empresarial
+DELETE /api/v1/corretoras/{id}
+```
+
+A collection Postman sem credenciais reais está em `docs/api/carteira-investimento-admin.postman_collection.json`. Preencha apenas variáveis locais e tokens obtidos durante a execução.
 
 ---
 
@@ -728,6 +745,14 @@ Valide também o build:
 ```bash
 npm run build
 ```
+
+O frontend usa Angular/TypeScript e Node.js com as versões fixadas em `frontend/package.json`. A administração fica em `/admin`, protegida pelo `adminGuard`, com gerenciamento de usuários, alteração de senha mediante confirmação, status/perfil e corretoras.
+
+## Validação e pendências
+
+O build e os testes Angular devem ser executados dentro de `frontend`. A suíte backend e o JaCoCo usam `gradlew.bat test jacocoTestReport jacocoTestCoverageVerification`; os relatórios são gerados em `build/reports/jacoco/test`. A aplicação usa Java 21, H2 para desenvolvimento/testes e PostgreSQL por configuração de ambiente para execução persistente. Variáveis de integrações e banco estão documentadas em `.env.example`, `env.exemple` e `CONFIGURACAO_INTEGRACOES.md`.
+
+As validações que dependem do ambiente Gradle, download de dependências, H2 bloqueado ou PostgreSQL indisponível permanecem pendentes e não são apresentadas como aprovadas.
 
 ---
 

@@ -4,6 +4,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -109,6 +111,25 @@ class CorretoraControllerTest {
 
         postBroker().andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("RESOURCE_NOT_FOUND"));
+    }
+
+    @Test
+    void updatesBrokerThroughAdministrativeContract() throws Exception {
+        when(registrationService.atualizar(org.mockito.ArgumentMatchers.eq(1L), any()))
+                .thenReturn(corretora());
+
+        mockMvc.perform(put("/api/v1/corretoras/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"numero\":\"10\",\"complemento\":\"Sala 2\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1));
+    }
+
+    @Test
+    void deletesBrokerThroughAdministrativeContract() throws Exception {
+        mockMvc.perform(delete("/api/v1/corretoras/1"))
+                .andExpect(status().isNoContent());
+        org.mockito.Mockito.verify(registrationService).excluir(1L);
     }
 
     private org.springframework.test.web.servlet.ResultActions postBroker() throws Exception {

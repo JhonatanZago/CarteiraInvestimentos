@@ -37,5 +37,7 @@ class DocumentoValidatorTest {
                 .isInstanceOf(BusinessRuleException.class);
         assertThat(CnpjValidator.isValid("12345678000190")).isFalse();
         assertThat(CnpjValidator.isValid("11111111111111")).isFalse();
+        assertThat(CnpjValidator.isValid(null)).isFalse();
+        assertThat(CnpjValidator.isValid("abcdefghijklmn")).isFalse();
     }
 }

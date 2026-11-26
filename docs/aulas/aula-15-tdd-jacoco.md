@@ -140,3 +140,8 @@ Green-first ou regressao. A suite e o portao minimo JaCoCo estao aprovados,
 mas a meta academica de 80% de ramos ainda nao foi atingida: faltam 95 ramos
 para 841/1.051. A apresentacao deve distinguir claramente o limite minimo
 automatizado da meta adicional.
+## Validação 81.6
+
+Uma execução limpa deve ser considerada válida somente quando `clean`, `test` e o relatório JaCoCo terminarem com código zero. Em 24/11/2026, o projeto reproduziu falhas de classpath após `clean` e `NoSuchFileException` no reporter binário do Gradle; por isso a cobertura de 281 testes permanece a última medição válida e não houve ajuste artificial do gate.
+
+Na atualização 82.1, uma execução íntegra registrou 298 testes, 93,13% de Instructions, 81,47% de Branches e 93,77% de Lines. A meta de Branches acima de 85% continua pendente; execuções posteriores com falhas não devem ser apresentadas como cobertura aprovada.

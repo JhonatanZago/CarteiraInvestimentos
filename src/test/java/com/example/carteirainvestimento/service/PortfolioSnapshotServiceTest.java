@@ -158,6 +158,19 @@ class PortfolioSnapshotServiceTest {
         assertThat(captor.getValue().getTotalInvestidoBase()).isNull();
     }
 
+    @Test
+    void marksUsdSnapshotUnavailableWhenRateOrQuoteIsMissing() {
+        Carteira carteira = new Carteira(); carteira.setId(1L);
+        AtivoCarteira usd = position(Moeda.USD, "1", "10", "12");
+        CarteiraRepository carteiras = mock(CarteiraRepository.class); AtivoCarteiraRepository ativos = mock(AtivoCarteiraRepository.class); PortfolioSnapshotRepository snapshots = mock(PortfolioSnapshotRepository.class); ExchangeRateService rates = mock(ExchangeRateService.class);
+        when(carteiras.getReferenceById(1L)).thenReturn(carteira); when(ativos.findByCarteiraId(1L)).thenReturn(List.of(usd)); when(snapshots.findTopByCarteiraIdOrderByDataHoraDesc(1L)).thenReturn(Optional.empty());
+        when(rates.obterTaxa(Moeda.USD, Moeda.BRL)).thenReturn(ContextoMonetario.unavailable(Moeda.USD, Moeda.BRL, null, "FX_PROVIDER_UNAVAILABLE"));
+        new PortfolioSnapshotService(carteiras, ativos, snapshots, rates).registrarEvento(1L, OrigemSnapshotCarteira.POSITION_UPDATED);
+        ArgumentCaptor<PortfolioSnapshot> captor = ArgumentCaptor.forClass(PortfolioSnapshot.class); verify(snapshots).save(captor.capture());
+        assertThat(captor.getValue().getDisponibilidadeMonetaria()).isEqualTo(DisponibilidadeMonetaria.UNAVAILABLE);
+        assertThat(captor.getValue().getCambios()).hasSize(1);
+    }
+
     private static ContextoMonetario identityContext() {
         return ContextoMonetario.available(Moeda.BRL, Moeda.BRL, BigDecimal.ONE, BigDecimal.ONE,
                 BigDecimal.ONE, java.time.OffsetDateTime.parse("2026-11-15T11:00:00Z"), "IDENTITY");

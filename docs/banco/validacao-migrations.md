@@ -58,3 +58,14 @@ Antes de ativar Flyway em banco existente, exigir backup verificavel,
 comparacao do schema real com V1, plano de restauracao, janela de mudanca e
 autorizacao explicita. `baseline-on-migrate` deve permanecer desabilitado até
 essa compatibilidade ser comprovada.
+
+## Atualizacao — Comando 04.2
+
+O Docker Client esta instalado, mas `docker version`, `docker info` e
+`docker ps` nao conseguiram acessar o daemon: `permission denied` no pipe
+`docker_engine`. Nenhum conteiner PostgreSQL foi iniciado e nenhum banco real
+foi acessado.
+
+Resultado: H2/Flyway PASS preservado; PostgreSQL e Hibernate validate em
+PostgreSQL BLOCKED. A task OpenSpec 2.3 permanece pendente ate a execucao do
+`PostgreSqlSmokeTest` sem skip.

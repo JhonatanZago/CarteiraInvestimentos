@@ -105,4 +105,25 @@ class VendaServiceTest {
                 BigDecimal.ONE, BigDecimal.ZERO, LocalDate.now(), Moeda.USD)))
                 .isInstanceOf(com.example.carteirainvestimento.exception.ResourceNotFoundException.class);
     }
+
+    @Test void listsSalesWithCalculatedPercentageAndRejectsUnknownWallet() {
+        Venda sale = new Venda(); sale.setId(8L); sale.setPosicaoId(4L); sale.setCarteira(posicao.getCarteira());
+        sale.setAcao(posicao.getAcao()); sale.setQuantidade(new BigDecimal("2")); sale.setPrecoMedio(new BigDecimal("10"));
+        sale.setPrecoVenda(new BigDecimal("12")); sale.setTaxas(BigDecimal.ZERO); sale.setValorBruto(new BigDecimal("24"));
+        sale.setCustoPosicao(new BigDecimal("20")); sale.setResultadoRealizado(new BigDecimal("4")); sale.setMoeda(Moeda.USD);
+        when(vendas.findByCarteiraIdOrderByDataVendaDescIdDesc(1L)).thenReturn(java.util.List.of(sale));
+        assertThat(service.listar(1L)).singleElement().satisfies(x -> assertThat(x.rentabilidadePercentual()).isEqualByComparingTo("20.0000"));
+        when(carteiras.existsById(1L)).thenReturn(false);
+        assertThatThrownBy(() -> service.listar(1L)).isInstanceOf(com.example.carteirainvestimento.exception.ResourceNotFoundException.class);
+    }
+
+    @Test void rejectsZeroQuantityAndAllowsNullOptionalCurrencyButNotNullFees() {
+        assertThatThrownBy(() -> service.simular(1L, new VendaRequest(4L, BigDecimal.ZERO,
+                BigDecimal.ONE, BigDecimal.ZERO, LocalDate.now(), Moeda.USD))).isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> service.simular(1L, new VendaRequest(4L, BigDecimal.ONE,
+                BigDecimal.ONE, null, LocalDate.now(), Moeda.USD))).isInstanceOf(BusinessRuleException.class);
+        var result = service.simular(1L, new VendaRequest(4L, BigDecimal.ONE,
+                BigDecimal.ONE, BigDecimal.ZERO, LocalDate.now(), null));
+        assertThat(result.quantidadeRestante()).isEqualByComparingTo("19");
+    }
 }

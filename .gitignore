@@ -57,10 +57,10 @@ BRAPI_BASE_URL=https://brapi.dev
 
 
 # Gradle
-.gradle/
+
 .gradle-user-home-validation/
 .gradle-user-home-dast-validation/
-build/
+
 **/build/
 
 # Node / Angular
@@ -77,3 +77,22 @@ build/
 
 # Relatórios da validação local de CI/CD
 .ci-local-reports/
+
+# Gradle
+.gradle-user-home*/
+
+
+# Java
+*.class
+
+# Angular
+node_modules/
+dist/
+coverage/
+
+# Bancos de dados locais
+*.mv.db
+*.trace.db
+
+# Credenciais e configurações privadas
+!.env.exemple

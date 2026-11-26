@@ -72,9 +72,15 @@ class AtivoCarteiraServiceTest {
 
     @Test
     void rejeitaQuantidadePrecoOuDataInvalidos() {
+        assertThatThrownBy(() -> service.criar(1L, request(null, BigDecimal.ONE, LocalDate.now())))
+                .isInstanceOf(BusinessRuleException.class);
         assertThatThrownBy(() -> service.criar(1L, request(BigDecimal.ZERO, BigDecimal.ONE, LocalDate.now())))
                 .isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> service.criar(1L, request(BigDecimal.ONE, null, LocalDate.now())))
+                .isInstanceOf(BusinessRuleException.class);
         assertThatThrownBy(() -> service.criar(1L, request(BigDecimal.ONE, BigDecimal.ZERO, LocalDate.now())))
+                .isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> service.criar(1L, request(BigDecimal.ONE, BigDecimal.ONE, null)))
                 .isInstanceOf(BusinessRuleException.class);
         assertThatThrownBy(() -> service.criar(1L, request(BigDecimal.ONE, BigDecimal.ONE, LocalDate.now().plusDays(1))))
                 .isInstanceOf(BusinessRuleException.class);

@@ -22,6 +22,7 @@ import com.example.carteirainvestimento.enums.FonteCotacao;
 import com.example.carteirainvestimento.enums.Mercado;
 import com.example.carteirainvestimento.enums.Moeda;
 import com.example.carteirainvestimento.exception.AssetMarketMismatchException;
+import com.example.carteirainvestimento.exception.AssetCountryMismatchException;
 import com.example.carteirainvestimento.exception.BusinessRuleException;
 import com.example.carteirainvestimento.exception.DuplicateResourceException;
 import com.example.carteirainvestimento.exception.ExternalIntegrationException;
@@ -78,10 +79,30 @@ class AcaoRegistrationServiceTest {
     }
 
     @Test
+    void rejectsIncompleteUsProviderResponseWithoutPersisting() {
+        when(acoes.existsByTicker("AAPL")).thenReturn(false);
+        when(cotacoes.buscarCotacao("AAPL", Mercado.EUA)).thenReturn(new CotacaoConsulta(
+                "AAPL", "Apple Inc.", Mercado.EUA, null, new BigDecimal("200.00"),
+                OffsetDateTime.now(), null, FonteCotacao.TWELVE_DATA, "US", "NASDAQ", "XNAS"));
+
+        assertThatThrownBy(() -> service().registrar(new AcaoCreateRequest("AAPL", Mercado.EUA, "US")))
+                .isInstanceOf(BusinessRuleException.class);
+        verify(acoes, never()).save(any());
+    }
+
+    @Test
     void rejectsMissingCountryBeforeProviderCall() {
         assertThatThrownBy(() -> service().registrar(new AcaoCreateRequest("PETR4", Mercado.BRASIL, "")))
                 .isInstanceOf(com.example.carteirainvestimento.exception.BusinessRuleException.class);
         verifyNoInteractions(cotacoes);
+    }
+
+    @Test
+    void rejectsBlankTickerAndMissingAssetBeforeAnyPersistence() {
+        assertThatThrownBy(() -> service().registrar(new AcaoCreateRequest("   ", Mercado.BRASIL, "BR")))
+                .isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> service().excluir(404L)).isInstanceOf(ResourceNotFoundException.class);
+        verifyNoInteractions(cotacoes, historicos);
     }
 
     @Test
@@ -224,6 +245,34 @@ class AcaoRegistrationServiceTest {
     }
 
     @Test
+    void rejectsProviderCountryAndCurrencyMismatches() {
+        when(cotacoes.buscarCotacao("PETR4", Mercado.BRASIL)).thenReturn(quote("PETR4", Mercado.BRASIL, Moeda.BRL, "US", "B3"));
+        assertThatThrownBy(() -> service().registrar(new AcaoCreateRequest("PETR4", Mercado.BRASIL, "BR")))
+                .isInstanceOf(AssetCountryMismatchException.class);
+        when(cotacoes.buscarCotacao("PETR4", Mercado.BRASIL)).thenReturn(quote("PETR4", Mercado.EUA, Moeda.BRL, "BR", "B3"));
+        assertThatThrownBy(() -> service().registrar(new AcaoCreateRequest("PETR4", Mercado.BRASIL, "BR")))
+                .isInstanceOf(AssetCountryMismatchException.class);
+        when(cotacoes.buscarCotacao("AAPL", Mercado.EUA)).thenReturn(quote("AAPL", Mercado.EUA, Moeda.BRL, "US", "NASDAQ"));
+        assertThatThrownBy(() -> service().registrar(new AcaoCreateRequest("AAPL", Mercado.EUA, "US")))
+                .isInstanceOf(AssetCountryMismatchException.class);
+    }
+
+    @Test
+    void rejectsEachMissingQuotationMetadataField() {
+        var validTime = OffsetDateTime.now();
+        when(cotacoes.buscarCotacao("A", Mercado.BRASIL)).thenReturn(new CotacaoConsulta(null, "A", Mercado.BRASIL, Moeda.BRL, BigDecimal.ONE, validTime, null, FonteCotacao.BRAPI, "BR", "B3", null));
+        assertThatThrownBy(() -> service().registrar(new AcaoCreateRequest("A", Mercado.BRASIL, "BR"))).isInstanceOf(BusinessRuleException.class);
+        when(cotacoes.buscarCotacao("B", Mercado.BRASIL)).thenReturn(new CotacaoConsulta("B", "B", Mercado.BRASIL, Moeda.BRL, null, validTime, null, FonteCotacao.BRAPI, "BR", "B3", null));
+        assertThatThrownBy(() -> service().registrar(new AcaoCreateRequest("B", Mercado.BRASIL, "BR"))).isInstanceOf(BusinessRuleException.class);
+        when(cotacoes.buscarCotacao("C", Mercado.BRASIL)).thenReturn(new CotacaoConsulta("C", "C", null, Moeda.BRL, BigDecimal.ONE, validTime, null, FonteCotacao.BRAPI, "BR", "B3", null));
+        assertThatThrownBy(() -> service().registrar(new AcaoCreateRequest("C", Mercado.BRASIL, "BR"))).isInstanceOf(BusinessRuleException.class);
+        when(cotacoes.buscarCotacao("D", Mercado.BRASIL)).thenReturn(new CotacaoConsulta("D", "D", Mercado.BRASIL, null, BigDecimal.ONE, validTime, null, FonteCotacao.BRAPI, "BR", "B3", null));
+        assertThatThrownBy(() -> service().registrar(new AcaoCreateRequest("D", Mercado.BRASIL, "BR"))).isInstanceOf(BusinessRuleException.class);
+        when(cotacoes.buscarCotacao("E", Mercado.BRASIL)).thenReturn(new CotacaoConsulta("E", "E", Mercado.BRASIL, Moeda.BRL, BigDecimal.ONE, validTime, null, FonteCotacao.BRAPI, null, "B3", null));
+        assertThatThrownBy(() -> service().registrar(new AcaoCreateRequest("E", Mercado.BRASIL, "BR"))).isInstanceOf(AssetCountryMismatchException.class);
+    }
+
+    @Test
     void rejectsDuplicateHistoricalQuotationAfterSavingAsset() {
         when(acoes.existsByTicker("PETR4")).thenReturn(false);
         when(acoes.save(any(Acao.class))).thenAnswer(invocation -> {
@@ -253,6 +302,15 @@ class AcaoRegistrationServiceTest {
     }
 
     @Test
+    void rejectsDeletingAssetReferencedByWallet() {
+        Acao existing = new Acao(); existing.setId(45L);
+        when(acoes.findById(45L)).thenReturn(java.util.Optional.of(existing));
+        when(ativos.findCarteiraIdsByAcaoId(45L)).thenReturn(java.util.List.of(1L));
+        assertThatThrownBy(() -> service().excluir(45L)).isInstanceOf(AssetInUseException.class);
+        verify(historicos, never()).deleteByAcaoId(anyLong());
+    }
+
+    @Test
     void rejectsDeletingAssetWithFinancialMovement() {
         Acao existing = new Acao();
         existing.setId(45L);
@@ -277,6 +335,25 @@ class AcaoRegistrationServiceTest {
                 OffsetDateTime.now(), null, FonteCotacao.BRAPI, "BR", "B3", "BVMF"));
 
         assertThatThrownBy(() -> service().revalidar(46L)).isInstanceOf(com.example.carteirainvestimento.exception.BusinessRuleException.class);
+        verify(acoes, never()).save(any());
+    }
+
+    @Test
+    void revalidationRejectsEveryMissingRequiredMetadataField() {
+        var now = OffsetDateTime.now();
+        var cases = java.util.List.of(
+                new CotacaoConsulta("PETR4", "Petrobras", Mercado.BRASIL, Moeda.BRL, null, now, null, FonteCotacao.BRAPI, "BR", "B3", "BVMF"),
+                new CotacaoConsulta("PETR4", "Petrobras", Mercado.BRASIL, Moeda.BRL, BigDecimal.ONE, null, null, FonteCotacao.BRAPI, "BR", "B3", "BVMF"),
+                new CotacaoConsulta("PETR4", "Petrobras", null, Moeda.BRL, BigDecimal.ONE, now, null, FonteCotacao.BRAPI, "BR", "B3", "BVMF"),
+                new CotacaoConsulta("PETR4", "Petrobras", Mercado.BRASIL, Moeda.BRL, BigDecimal.ONE, now, null, FonteCotacao.BRAPI, null, "B3", "BVMF"));
+        for (int index = 0; index < cases.size(); index++) {
+            final long id = 100L + index;
+            Acao existing = new Acao(); existing.setId(id); existing.setTicker("PETR4"); existing.setMercado(Mercado.BRASIL);
+            when(acoes.findById(id)).thenReturn(java.util.Optional.of(existing));
+            when(cotacoes.buscarCotacao("PETR4", Mercado.BRASIL)).thenReturn(cases.get(index));
+            assertThatThrownBy(() -> service().revalidar(id))
+                    .isInstanceOf(BusinessRuleException.class);
+        }
         verify(acoes, never()).save(any());
     }
 
@@ -314,6 +391,49 @@ class AcaoRegistrationServiceTest {
         assertThat(result.erros().get(0)).contains("AAPL");
         assertThat(result.detalhes()).hasSize(2);
         verify(acoes).save(valid);
+    }
+
+    @Test
+    void keepsNullProviderSourceAndReportsNullFailureMessageInBatch() {
+        Acao valid = new Acao();
+        valid.setId(53L); valid.setTicker("PETR4"); valid.setMercado(Mercado.BRASIL); valid.setMoeda(Moeda.BRL);
+        Acao invalid = new Acao();
+        invalid.setId(54L); invalid.setTicker("AAPL"); invalid.setMercado(Mercado.EUA); invalid.setMoeda(Moeda.USD);
+        when(acoes.findAll()).thenReturn(java.util.List.of(valid, invalid));
+        when(acoes.findById(53L)).thenReturn(java.util.Optional.of(valid));
+        when(acoes.findById(54L)).thenReturn(java.util.Optional.of(invalid));
+        when(cotacoes.buscarCotacao("PETR4", Mercado.BRASIL)).thenReturn(new CotacaoConsulta("PETR4", "Petrobras", Mercado.BRASIL, Moeda.BRL, BigDecimal.ONE, OffsetDateTime.now(), null, null, "BR", "B3", "BVMF"));
+        when(cotacoes.buscarCotacao("AAPL", Mercado.EUA)).thenThrow(new RuntimeException((String) null));
+        when(acoes.save(any(Acao.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = service().revalidarTodos();
+
+        assertThat(result.atualizados()).isEqualTo(1);
+        assertThat(result.erros().getFirst()).contains("falha na fonte");
+    }
+
+    @Test
+    void preservesExistingLogoWhenRevalidationReturnsNoLogo() {
+        Acao existing = new Acao();
+        existing.setId(55L); existing.setTicker("AAPL"); existing.setMercado(Mercado.EUA);
+        existing.setLogoUrl("https://old.example/logo.svg");
+        when(acoes.findById(55L)).thenReturn(java.util.Optional.of(existing));
+        when(cotacoes.buscarCotacao("AAPL", Mercado.EUA))
+                .thenReturn(quote("AAPL", Mercado.EUA, Moeda.USD, "US", "NASDAQ"));
+        when(acoes.save(any(Acao.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertThat(service().revalidar(55L).getLogoUrl()).isEqualTo("https://old.example/logo.svg");
+    }
+
+    @Test
+    void returnsEmptyBatchResultWhenThereAreNoAssets() {
+        when(acoes.findAll()).thenReturn(java.util.List.of());
+
+        var result = service().revalidarTodos();
+
+        assertThat(result.processados()).isZero();
+        assertThat(result.atualizados()).isZero();
+        assertThat(result.detalhes()).isEmpty();
     }
 
     private AcaoRegistrationService service() { return new AcaoRegistrationService(acoes, historicos, cotacoes, ativos); }

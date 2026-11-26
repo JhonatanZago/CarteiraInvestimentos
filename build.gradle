@@ -145,14 +145,19 @@ tasks.named('jacocoTestCoverageVerification') {
         rule {
             element = 'BUNDLE'
             limit {
+                counter = 'INSTRUCTION'
+                value = 'COVEREDRATIO'
+                minimum = 0.8501
+            }
+            limit {
                 counter = 'LINE'
                 value = 'COVEREDRATIO'
-                minimum = 0.80
+                minimum = 0.85
             }
             limit {
                 counter = 'BRANCH'
                 value = 'COVEREDRATIO'
-                minimum = 0.55
+                minimum = 0.8501
             }
         }
     }

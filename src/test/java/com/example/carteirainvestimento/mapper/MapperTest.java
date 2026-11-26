@@ -95,6 +95,41 @@ class MapperTest {
     }
 
     @Test
+    void mapsInternationalAssetUsingExchangeRate() {
+        AtivoCarteira ativo = ativoCarteira(Moeda.USD, new BigDecimal("10.00"));
+
+        AtivoCarteiraResponse response = AtivoCarteiraMapper.toResponse(ativo,
+                new BigDecimal("5.00"), NOW, "TEST");
+
+        assertThat(response.valorInvestidoBrl()).isEqualByComparingTo("5000.00");
+        assertThat(response.valorAtualBrl()).isEqualByComparingTo("5000.00");
+        assertThat(response.cambioAtualParaBrl()).isEqualByComparingTo("5.00");
+        assertThat(response.cambioAtualFonte()).isEqualTo("TEST");
+    }
+
+    @Test
+    void doesNotConvertWhenExchangeRateIsInvalid() {
+        AtivoCarteira ativo = ativoCarteira(Moeda.USD, new BigDecimal("10.00"));
+
+        AtivoCarteiraResponse response = AtivoCarteiraMapper.toResponse(ativo,
+                BigDecimal.ZERO, NOW, "TEST");
+
+        assertThat(response.valorInvestidoBrl()).isNull();
+        assertThat(response.valorAtualBrl()).isNull();
+    }
+
+    @Test
+    void preservesNullValuesWhenCurrentQuoteIsMissing() {
+        AtivoCarteira ativo = ativoCarteira(Moeda.USD, null);
+
+        AtivoCarteiraResponse response = AtivoCarteiraMapper.toResponse(ativo,
+                new BigDecimal("5.00"), NOW, "TEST");
+
+        assertThat(response.valorInvestidoBrl()).isEqualByComparingTo("5000.00");
+        assertThat(response.valorAtualBrl()).isNull();
+    }
+
+    @Test
     void mapsHistoricoCotacaoToResponse() {
         HistoricoCotacao historico = new HistoricoCotacao();
         historico.setId(50L);
@@ -118,6 +153,21 @@ class MapperTest {
         acao.setCotacaoAtual(new BigDecimal("31.25"));
         acao.setDataHoraCotacao(NOW);
         return acao;
+    }
+
+    private AtivoCarteira ativoCarteira(Moeda moeda, BigDecimal cotacao) {
+        AtivoCarteira ativo = new AtivoCarteira();
+        ativo.setId(40L);
+        ativo.setCarteira(carteira());
+        Acao acao = acao();
+        acao.setMoeda(moeda);
+        acao.setCotacaoAtual(cotacao);
+        ativo.setAcao(acao);
+        ativo.setCorretora(corretora());
+        ativo.setQuantidade(new BigDecimal("100"));
+        ativo.setPrecoMedio(new BigDecimal("10.00"));
+        ativo.setDataPrimeiraCompra(LocalDate.of(2025, 1, 15));
+        return ativo;
     }
 
     private Corretora corretora() {

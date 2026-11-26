@@ -150,4 +150,152 @@ class BrapiCotacaoAdapterTest {
         assertThat(quote.exchangeMic()).isEqualTo("BVMF");
     }
 
+    @Test
+    void mapsValidLegacyQuotationAndRejectsNullOrMissingLegacyPayload() {
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/quote?symbols=LEGACY"))
+                .andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+        server.expect(requestTo("https://brapi.test/api/quote/LEGACY"))
+                .andRespond(withSuccess("{\"results\":[{\"symbol\":\"LEGACY\",\"longName\":\"Legacy Co\",\"currency\":\"USD\","
+                        + "\"regularMarketPrice\":12.50,\"regularMarketTime\":\"2026-09-04T15:30:00Z\","
+                        + "\"exchangeName\":\"NASDAQ\",\"exchangeMic\":\"XNAS\",\"logourl\":\" HTTPS://cdn.test/logo \"}]}",
+                        MediaType.APPLICATION_JSON));
+
+        assertThatThrownBy(() -> adapter.buscarCotacao("LEGACY"))
+                .isInstanceOf(ExternalIntegrationException.class);
+
+        server.reset();
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/quote?symbols=NULL"))
+                .andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+        server.expect(requestTo("https://brapi.test/api/quote/NULL"))
+                .andRespond(withSuccess("null", MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> adapter.buscarCotacao("NULL")).isInstanceOf(ExternalIntegrationException.class);
+    }
+
+    @Test
+    void supportsOnlyBrazilAndRejectsMissingTopLevelQuotationFields() {
+        assertThat(adapter.suporta(com.example.carteirainvestimento.enums.Mercado.BRASIL)).isTrue();
+        assertThat(adapter.suporta(com.example.carteirainvestimento.enums.Mercado.EUA)).isFalse();
+        assertThat(adapter.suporta(null)).isFalse();
+
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/quote?symbols=MISSING"))
+                .andRespond(withSuccess("{" + "\"results\":[{}]}", MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> adapter.buscarCotacao("MISSING"))
+                .isInstanceOf(ExternalIntegrationException.class);
+    }
+
+    @Test
+    void mapsTopLevelAmericanQuotationAndHandlesEmptyBody() {
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/quote?symbols=AAPL"))
+                .andRespond(withSuccess("{\"results\":[{\"symbol\":\"AAPL\",\"longName\":\"Apple\",\"currency\":\"USD\",\"regularMarketPrice\":200,\"regularMarketTime\":\"2026-09-04T15:30:00Z\",\"exchange\":\"NASDAQ\"}]}", MediaType.APPLICATION_JSON));
+        var quote = adapter.buscarCotacao("AAPL");
+        assertThat(quote.mercado()).isEqualTo(com.example.carteirainvestimento.enums.Mercado.EUA);
+        assertThat(quote.listingCountryCode()).isEqualTo("US");
+        server.reset();
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/quote?symbols=EMPTYBODY"))
+                .andRespond(withSuccess("", MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> adapter.buscarCotacao("EMPTYBODY")).isInstanceOf(ExternalIntegrationException.class);
+    }
+
+    @Test
+    void fallsBackToExchangeAndRejectsNonHttpsTopLevelLogo() {
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/quote?symbols=FALLBACKS"))
+                .andRespond(withSuccess("""
+                        {"results":[{"symbol":"FALLBACKS","longName":"Fallbacks","currency":"BRL",
+                        "regularMarketPrice":10,"regularMarketTime":"2026-09-04T15:30:00Z",
+                        "exchange":"B3","logourl":"http://insecure.example/logo"}]}
+                        """, MediaType.APPLICATION_JSON));
+
+        var quote = adapter.buscarCotacao("FALLBACKS");
+
+        assertThat(quote.exchange()).isEqualTo("B3");
+        assertThat(quote.logoUrl()).isNull();
+    }
+
+    @Test
+    void acceptsQuotationWithoutConfiguredTokenAndTreatsMissingResultsAsNotFound() {
+        RestClient.Builder builder = RestClient.builder();
+        server = MockRestServiceServer.bindTo(builder).build();
+        adapter = new BrapiCotacaoAdapter(new IntegrationProperties(
+                new IntegrationProperties.Brapi("https://brapi.test", ""), null, null, null, null), builder);
+
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/quote?symbols=PETR4"))
+                .andRespond(withSuccess("""
+                        {"results":[{"symbol":"PETR4","longName":"Petrobras","currency":"BRL",
+                        "regularMarketPrice":38.50,"regularMarketTime":"2026-09-04T15:30:00Z"}]}
+                        """, MediaType.APPLICATION_JSON));
+
+        assertThat(adapter.buscarCotacao("PETR4").valor()).isEqualByComparingTo("38.50");
+
+        server.reset();
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/quote?symbols=MISSING_RESULTS"))
+                .andRespond(withSuccess("{}", MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> adapter.buscarCotacao("MISSING_RESULTS"))
+                .isInstanceOf(com.example.carteirainvestimento.exception.ResourceNotFoundException.class);
+    }
+
+    @Test
+    void translatesMalformedLegacyTimestampAndInvalidLegacyCurrency() {
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/quote?symbols=BAD_TIME"))
+                .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        server.expect(requestTo("https://brapi.test/api/quote/BAD_TIME"))
+                .andRespond(withSuccess("""
+                        {"results":[{"symbol":"BAD_TIME","longName":"Bad Time","currency":"BRL",
+                        "regularMarketPrice":10,"regularMarketTime":"not-a-date"}]}
+                        """, MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> adapter.buscarCotacao("BAD_TIME"))
+                .isInstanceOf(ExternalIntegrationException.class);
+
+        server.reset();
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/quote?symbols=BAD_CURRENCY"))
+                .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        server.expect(requestTo("https://brapi.test/api/quote/BAD_CURRENCY"))
+                .andRespond(withSuccess("""
+                        {"results":[{"symbol":"BAD_CURRENCY","longName":"Bad Currency","currency":"EUR",
+                        "regularMarketPrice":10,"regularMarketTime":"2026-09-04T15:30:00Z"}]}
+                        """, MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> adapter.buscarCotacao("BAD_CURRENCY"))
+                .isInstanceOf(ExternalIntegrationException.class);
+    }
+
+    @Test
+    void mapsCompleteLegacyQuotationWhenPrimaryEndpointIsUnavailable() {
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/quote?symbols=LEGACY_OK"))
+                .andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+        server.expect(requestTo("https://brapi.test/api/quote/LEGACY_OK"))
+                .andRespond(withSuccess("""
+                        {"results":[{"symbol":"LEGACY_OK","longName":"Legacy Co","currency":"BRL",
+                        "regularMarketPrice":12.50,"regularMarketTime":"2026-09-04T15:30:00Z",
+                        "exchange":"B3","exchangeMic":"BVMF"}]}
+                        """, MediaType.APPLICATION_JSON));
+
+        var quote = adapter.buscarCotacao("LEGACY_OK");
+
+        assertThat(quote.ticker()).isEqualTo("LEGACY_OK");
+        assertThat(quote.mercado()).isEqualTo(com.example.carteirainvestimento.enums.Mercado.BRASIL);
+        assertThat(quote.valor()).isEqualByComparingTo("12.50");
+        assertThat(quote.exchangeMic()).isEqualTo("BVMF");
+    }
+
+    @Test
+    void rejectsNullMissingResultsAndMissingLegacyMetadata() {
+        assertLegacyFailure("NULL_BODY", "null");
+        assertLegacyFailure("NO_RESULTS", "{}");
+        assertLegacyFailure("NO_MIC", "{\"results\":[{\"symbol\":\"NO_MIC\",\"longName\":\"No Mic\",\"currency\":\"BRL\",\"regularMarketPrice\":10,\"regularMarketTime\":\"2026-09-04T15:30:00Z\"}]}");
+    }
+
+    @Test
+    void rejectsMalformedLegacyJson() {
+        assertLegacyFailure("BAD_JSON", "{invalid");
+    }
+
+    private void assertLegacyFailure(String ticker, String body) {
+        server.reset();
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/quote?symbols=" + ticker))
+                .andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+        server.expect(requestTo("https://brapi.test/api/quote/" + ticker))
+                .andRespond(withSuccess(body, MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> adapter.buscarCotacao(ticker))
+                .isInstanceOf(ExternalIntegrationException.class);
+    }
+
 }

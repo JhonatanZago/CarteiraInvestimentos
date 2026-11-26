@@ -82,3 +82,8 @@ Conclua que o projeto possui suite automatizada, dois ciclos TDD RED legitimos,
 relatorios reproduziveis e portao minimo aprovado. As pendencias sao atingir
 80% de ramos, habilitar o smoke test em PostgreSQL controlado e apresentar os
 materiais/evidencias externas exigidos pela disciplina.
+## Nota de validação 81.6
+
+A meta de branches acima de 85% fica pendente enquanto a execução limpa do Gradle não for reproduzível. Falhas do reporter ou outputs inconsistentes não devem ser convertidos em cobertura, aprovação ou novos testes artificiais.
+
+Na atualização 82.1, a medição íntegra foi de 298 testes, 93,13% de Instructions, 81,47% de Branches e 93,77% de Lines. O objetivo de 85% de Branches ainda não foi atingido e o quality gate não foi elevado.

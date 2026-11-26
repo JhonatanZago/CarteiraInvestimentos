@@ -143,6 +143,13 @@ Nao alterar os valores nesta etapa.
 
 Nenhuma dessas etapas foi executada nesta auditoria.
 
+## Estado da validacao 04.2
+
+`V1__schema_atual.sql` permanece inalterada. A validacao PostgreSQL foi
+tentada somente verificando o Docker local; o daemon nao estava acessivel no
+pipe `docker_engine`, portanto nao houve criacao de banco ou execucao de
+smoke test. Nao ha evidencia suficiente para afirmar equivalencia PostgreSQL.
+
 ## Atualizacao - implementacao isolada do V1
 
 Na validacao isolada posterior, foram adicionados o starter do Flyway, o

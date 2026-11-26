@@ -18,7 +18,7 @@ corpo de requisição mutável é repetido.
 | BRAPI | `BrapiCotacaoAdapter` | cotação e metadados | Bearer opcional | `CotacaoFacade` | moeda/preço são validados antes do mapeamento |
 | BRAPI | `BrapiMarketIndicatorAdapter` | IBOV/CDI/USD | Bearer | `MarketInsightService` + BCB | habilitado apenas por propriedade |
 | BCB/Yahoo | `BancoCentralMarketIndicatorAdapter` | fallback macro/câmbio/índice | nenhuma | `MarketInsightService` | não expõe credenciais; zero é rejeitado |
-| Alpha Vantage | `AlphaVantageCotacaoAdapter` | cotações EUA | chave server-side | `CotacaoFacade` | rate-limit (`Information`/`Note`) não é ticker inexistente |
+| Twelve Data | `TwelveDataCotacaoAdapter` | cotações EUA | chave server-side | `CotacaoFacade` | credencial rejeitada vira erro tipado; resposta incompleta não persiste |
 | CVM | `CvmInstituicaoFinanceiraAdapter` | autorização institucional | nenhuma | facade regulatória | 404 separado de falhas de transporte |
 | BRAPI/Yahoo | `BrapiIncomeAdapter`/`YahooFinanceIncomeAdapter` | proventos | Bearer opcional | `MarketInsightService` | cobertura parcial por ticker é preservada |
 

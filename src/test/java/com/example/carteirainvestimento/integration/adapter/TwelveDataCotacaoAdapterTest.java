@@ -132,4 +132,95 @@ class TwelveDataCotacaoAdapterTest {
         assertThat(adapter.suporta(com.example.carteirainvestimento.enums.Mercado.EUA)).isFalse();
         assertThat(adapter.suporta(null)).isFalse();
     }
+
+    @Test
+    void mapsMissingLogoAndProviderErrorPayloads() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        var adapter = new TwelveDataCotacaoAdapter(new IntegrationProperties(null, null,
+                new IntegrationProperties.TwelveData("https://twelvedata.test", "secret"), null, null, null), builder);
+        server.expect(request -> request.getURI().getPath().equals("/quote"))
+                .andRespond(withSuccess("{" + "\"symbol\":\"AAPL\",\"name\":\"Apple\",\"currency\":\"USD\",\"close\":\"10\"}", MediaType.APPLICATION_JSON));
+        server.expect(request -> request.getURI().getPath().equals("/logo"))
+                .andRespond(withSuccess("", MediaType.APPLICATION_JSON));
+        assertThat(adapter.buscarCotacao("AAPL").logoUrl()).isNull();
+
+        server.reset();
+        server.expect(request -> request.getURI().getPath().equals("/quote"))
+                .andRespond(withSuccess("{" + "\"code\":400,\"message\":\"bad\"}", MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> adapter.buscarCotacao("BAD"))
+                .isInstanceOf(com.example.carteirainvestimento.exception.ResourceNotFoundException.class);
+    }
+
+    @Test
+    void translatesForbiddenAndOtherHttpFailures() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        var adapter = new TwelveDataCotacaoAdapter(new IntegrationProperties(null, null,
+                new IntegrationProperties.TwelveData("https://twelvedata.test", "secret"), null, null, null), builder);
+        server.expect(request -> request.getURI().getPath().equals("/quote"))
+                .andRespond(withStatus(HttpStatus.FORBIDDEN));
+        assertThatThrownBy(() -> adapter.buscarCotacao("AAPL"))
+                .isInstanceOf(com.example.carteirainvestimento.exception.ProviderUnauthorizedException.class);
+        server.reset();
+        server.expect(request -> request.getURI().getPath().equals("/quote"))
+                .andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        assertThatThrownBy(() -> adapter.buscarCotacao("AAPL"))
+                .isInstanceOf(com.example.carteirainvestimento.exception.ExternalIntegrationException.class)
+                .hasMessage("A Twelve Data respondeu HTTP 429");
+    }
+
+    @Test
+    void handlesStatusPayloadAndLogoFailureWhenExchangeIsAbsent() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        var adapter = new TwelveDataCotacaoAdapter(new IntegrationProperties(null, null,
+                new IntegrationProperties.TwelveData("https://twelvedata.test", "secret"), null, null, null), builder);
+
+        server.expect(request -> request.getURI().getPath().equals("/quote"))
+                .andRespond(withSuccess("{\"status\":\"error\",\"message\":\"quota\"}", MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> adapter.buscarCotacao("AAPL"))
+                .isInstanceOf(com.example.carteirainvestimento.exception.ResourceNotFoundException.class);
+
+        server.reset();
+        server.expect(request -> request.getURI().getPath().equals("/quote"))
+                .andRespond(withSuccess("{\"symbol\":\"AAPL\",\"name\":\"Apple\",\"currency\":\"USD\",\"close\":\"10\"}", MediaType.APPLICATION_JSON));
+        server.expect(request -> {
+                    assertThat(request.getURI().getQuery()).doesNotContain("exchange=");
+                })
+                .andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+        assertThat(adapter.buscarCotacao("AAPL").valor()).isEqualByComparingTo("10");
+    }
+
+    @Test
+    void translatesInvalidNumericQuotation() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        var adapter = new TwelveDataCotacaoAdapter(new IntegrationProperties(null, null,
+                new IntegrationProperties.TwelveData("https://twelvedata.test", "secret"), null, null, null), builder);
+        server.expect(request -> request.getURI().getPath().equals("/quote"))
+                .andRespond(withSuccess("{\"symbol\":\"AAPL\",\"name\":\"Apple\",\"currency\":\"USD\",\"close\":\"abc\"}", MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> adapter.buscarCotacao("AAPL"))
+                .isInstanceOf(com.example.carteirainvestimento.exception.ExternalIntegrationException.class)
+                .hasMessage("Falha ao consultar a Twelve Data");
+    }
+
+    @Test
+    void rejectsMissingRequiredQuotationFields() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        var adapter = new TwelveDataCotacaoAdapter(new IntegrationProperties(null, null,
+                new IntegrationProperties.TwelveData("https://twelvedata.test", "secret"), null, null, null), builder);
+
+        server.expect(request -> request.getURI().getPath().equals("/quote"))
+                .andRespond(withSuccess("{\"symbol\":\"AAPL\",\"currency\":\"USD\",\"close\":\"10\"}", MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> adapter.buscarCotacao("AAPL"))
+                .isInstanceOf(com.example.carteirainvestimento.exception.ExternalIntegrationException.class);
+
+        server.reset();
+        server.expect(request -> request.getURI().getPath().equals("/quote"))
+                .andRespond(withSuccess("{\"symbol\":\"AAPL\",\"name\":\"Apple\",\"currency\":\"USD\",\"close\":\"0\"}", MediaType.APPLICATION_JSON));
+        assertThatThrownBy(() -> adapter.buscarCotacao("AAPL"))
+                .isInstanceOf(com.example.carteirainvestimento.exception.ExternalIntegrationException.class);
+    }
 }

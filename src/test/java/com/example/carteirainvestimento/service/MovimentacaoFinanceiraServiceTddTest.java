@@ -17,6 +17,7 @@ import com.example.carteirainvestimento.dto.movimentacao.MovimentacaoFinanceiraR
 import com.example.carteirainvestimento.enums.Moeda;
 import com.example.carteirainvestimento.enums.TipoMovimentacao;
 import com.example.carteirainvestimento.exception.BusinessRuleException;
+import com.example.carteirainvestimento.exception.ResourceNotFoundException;
 import com.example.carteirainvestimento.repository.AcaoRepository;
 import com.example.carteirainvestimento.repository.AtivoCarteiraRepository;
 import com.example.carteirainvestimento.repository.CarteiraRepository;
@@ -120,6 +121,43 @@ class MovimentacaoFinanceiraServiceTddTest {
 
         assertThrows(BusinessRuleException.class, () -> service.registrar(1L, 2L, 3L, request));
         verify(movimentacoes, never()).save(any());
+    }
+
+    @Test
+    void keepsExplicitUsdExchangeRateWithoutQueryingProvider() {
+        Carteira carteira = new Carteira();
+        Acao acao = new Acao(); acao.setMoeda(Moeda.USD);
+        Corretora corretora = new Corretora();
+        when(carteiras.findById(1L)).thenReturn(java.util.Optional.of(carteira));
+        when(acoes.findById(2L)).thenReturn(java.util.Optional.of(acao));
+        when(corretoras.findById(3L)).thenReturn(java.util.Optional.of(corretora));
+        when(movimentacoes.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var saved = service.registrar(1L, 2L, 3L, new MovimentacaoFinanceiraRequest(
+                TipoMovimentacao.COMPRA, BigDecimal.ONE, new BigDecimal("10"), new BigDecimal("5"),
+                null, "MANUAL", BigDecimal.ZERO, LocalDate.now()));
+
+        assertEquals(0, new BigDecimal("5").compareTo(saved.getCambioParaBrl()));
+        verify(exchangeRates, never()).usdToBrl();
+    }
+
+    @Test
+    void rejectsMissingWalletAssetAndBroker() {
+        when(carteiras.findById(1L)).thenReturn(java.util.Optional.empty());
+        assertThrows(ResourceNotFoundException.class, () -> service.registrar(1L, 2L, 3L,
+                request(TipoMovimentacao.COMPRA, BigDecimal.ONE, BigDecimal.ONE, LocalDate.now())));
+
+        Carteira carteira = new Carteira();
+        when(carteiras.findById(1L)).thenReturn(java.util.Optional.of(carteira));
+        when(acoes.findById(2L)).thenReturn(java.util.Optional.empty());
+        assertThrows(ResourceNotFoundException.class, () -> service.registrar(1L, 2L, 3L,
+                request(TipoMovimentacao.COMPRA, BigDecimal.ONE, BigDecimal.ONE, LocalDate.now())));
+
+        Acao acao = new Acao(); acao.setMoeda(Moeda.BRL);
+        when(acoes.findById(2L)).thenReturn(java.util.Optional.of(acao));
+        when(corretoras.findById(3L)).thenReturn(java.util.Optional.empty());
+        assertThrows(ResourceNotFoundException.class, () -> service.registrar(1L, 2L, 3L,
+                request(TipoMovimentacao.COMPRA, BigDecimal.ONE, BigDecimal.ONE, LocalDate.now())));
     }
 
     @Test

@@ -17,6 +17,7 @@ import {
   Posicao,
 } from '../core/api/api.models';
 import { NotificationService } from '../core/feedback/notification.service';
+import { AuthService } from '../core/auth/auth.service';
 import {
   ConfirmDialogComponent,
   EmptyStateComponent,
@@ -45,7 +46,7 @@ type TipoPreco = 'COTACAO_ATUAL' | 'PRECO_INFORMADO';
         (keyup.enter)="lookup(cnpj.value)"
       />
     </header>
-    <section class="panel broker-form-card">
+    @if (auth.user()?.perfil === 'ADMIN') { <section class="panel broker-form-card">
       <form class="broker-form-grid" [formGroup]="form" (ngSubmit)="save()">
         <label class="form-field"><span class="field-label">CNPJ</span><input formControlName="cnpj" placeholder="00.000.000/0000-00" aria-label="CNPJ" inputmode="numeric" /><small class="help-text">Informe o CNPJ da instituição.</small></label>
         <label class="form-field"><span class="field-label">CEP</span><input formControlName="cep" placeholder="00000-000" inputmode="numeric" aria-label="CEP" /><small class="help-text help-placeholder" aria-hidden="true">&nbsp;</small></label>
@@ -56,7 +57,7 @@ type TipoPreco = 'COTACAO_ATUAL' | 'PRECO_INFORMADO';
         </button>
       </form>
       @if (error()) { <p role="alert" class="notice error">{{ error() }}</p> }
-    </section>
+    </section> }
     @if (loading()) {
       <app-loading />
     } @else if (!items().length) {
@@ -80,7 +81,7 @@ type TipoPreco = 'COTACAO_ATUAL' | 'PRECO_INFORMADO';
                 <td><div class="broker-identity"><app-broker-logo [cnpj]="item.cnpj" [name]="item.nomeFantasia || item.razaoSocial" [logoUrl]="item.logoUrl" [size]="44" /><span><strong>{{ item.nomeFantasia || item.razaoSocial }}</strong><small>{{ item.razaoSocial }}</small><small>{{ item.cidade }}{{ item.uf ? '/' + item.uf : '' }}</small></span></div></td>
                 <td>{{ item.cnpj }}</td>
                 <td><span class="status-badge">{{ item.statusValidacao || (item.validadaMercadoFinanceiro ? 'VALIDADA' : 'AGUARDANDO_VALIDACAO') }}</span><small>{{ item.motivoValidacao }}</small></td>
-                <td><button type="button" (click)="revalidate(item)" [disabled]="revalidating() === item.id || deleting()">{{ revalidating() === item.id ? 'Validando…' : 'Validar novamente' }}</button><button type="button" class="danger" (click)="confirmDelete(item)" [disabled]="deleting()">Excluir</button></td>
+                <td>@if (auth.user()?.perfil === 'ADMIN') { <button type="button" (click)="revalidate(item)" [disabled]="revalidating() === item.id || deleting()">{{ revalidating() === item.id ? 'Validando…' : 'Validar novamente' }}</button><button type="button" class="danger" (click)="confirmDelete(item)" [disabled]="deleting()">Excluir</button> } @else { <span class="muted">Consulta</span> }</td>
               </tr>
             }
           </tbody>
@@ -91,6 +92,7 @@ type TipoPreco = 'COTACAO_ATUAL' | 'PRECO_INFORMADO';
 })
 export class CorretorasPage {
   private readonly api = inject(CorretorasApiService);
+  readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly notice = inject(NotificationService);
   readonly items = signal<Corretora[]>([]);
@@ -109,6 +111,7 @@ export class CorretorasPage {
     this.load();
   }
   revalidate(item: Corretora): void {
+    if (this.auth.user()?.perfil !== 'ADMIN') return;
     this.revalidating.set(item.id);
     this.api.revalidate(item.id).pipe(finalize(() => this.revalidating.set(null))).subscribe(updated => {
       this.items.update(items => items.map(current => current.id === updated.id ? updated : current));
@@ -116,6 +119,7 @@ export class CorretorasPage {
     });
   }
   confirmDelete(item: Corretora): void {
+    if (this.auth.user()?.perfil !== 'ADMIN') return;
     const nome = item.nomeFantasia || item.razaoSocial;
     if (!window.confirm(`Deseja excluir ${nome}? Esta ação não poderá ser desfeita.`) || this.deleting()) return;
     this.deleting.set(true);

@@ -155,6 +155,45 @@ class ExchangeRateServiceTest {
                 .isEqualTo(DisponibilidadeMonetaria.UNAVAILABLE);
     }
 
+    @Test
+    void fallsThroughFailingSourceToAValidSourceAndRejectsNullIndicators() {
+        MarketIndicatorAdapter invalid = () -> List.of((IndicadorMercadoResponse) null);
+        MarketIndicatorAdapter valid = () -> List.of(indicator(new BigDecimal("5.10"), REFERENCE, DisponibilidadeInsight.AVAILABLE));
+        var service = new ExchangeRateService(List.of(invalid, valid), fixedClock(NOW));
+        assertThat(service.usdToBrl()).isEqualByComparingTo("5.10");
+    }
+
+    @Test
+    void rejectsNullProviderListsAndUsesUnavailablePairMetadata() {
+        MarketIndicatorAdapter nullList = () -> null;
+        var service = new ExchangeRateService(List.of(nullList), fixedClock(NOW));
+        assertThat(service.usdToBrlContext().disponibilidade()).isEqualTo(DisponibilidadeMonetaria.UNAVAILABLE);
+        assertThat(service.obterTaxa(Moeda.EUR, Moeda.BRL).fonteCambio()).isEqualTo("FX_PAIR_UNSUPPORTED");
+    }
+
+    @Test
+    void marksBothSupportedDirectionsUnavailableWhenProviderHasNoRate() {
+        var service = new ExchangeRateService(List.of(() -> List.of()), fixedClock(NOW));
+        assertThat(service.obterTaxa(Moeda.USD, Moeda.BRL).disponibilidade())
+                .isEqualTo(DisponibilidadeMonetaria.UNAVAILABLE);
+        assertThat(service.obterTaxa(Moeda.BRL, Moeda.USD).disponibilidade())
+                .isEqualTo(DisponibilidadeMonetaria.UNAVAILABLE);
+    }
+
+    @Test
+    void skipsEveryInvalidIndicatorShapeBeforeAcceptingAValidOne() {
+        var invalid = new MarketIndicatorAdapter() {
+            public List<IndicadorMercadoResponse> buscarIndicadores() { return List.of(
+                    null,
+                    new IndicadorMercadoResponse("EUR", "Euro", BigDecimal.ONE, null, REFERENCE, DisponibilidadeInsight.AVAILABLE),
+                    new IndicadorMercadoResponse("USD", "Dollar", null, null, REFERENCE, DisponibilidadeInsight.AVAILABLE),
+                    new IndicadorMercadoResponse("USD", "Dollar", BigDecimal.ONE, null, null, DisponibilidadeInsight.AVAILABLE)); }
+            public String fonte() { return "VALID"; }
+        };
+        var service = new ExchangeRateService(List.of(invalid), fixedClock(NOW));
+        assertThat(service.usdToBrlContext().disponibilidade()).isEqualTo(DisponibilidadeMonetaria.UNAVAILABLE);
+    }
+
     private static IndicadorMercadoResponse indicator(BigDecimal value, OffsetDateTime reference,
             DisponibilidadeInsight availability) {
         return new IndicadorMercadoResponse("USD", "Dólar", value, null, reference, availability);

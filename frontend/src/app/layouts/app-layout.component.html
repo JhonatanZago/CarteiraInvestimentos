@@ -8,6 +8,7 @@
         <a routerLink="/acoes" routerLinkActive="active" (click)="menuOpen.set(false)">Ativos</a>
         <a routerLink="/corretoras" routerLinkActive="active" (click)="menuOpen.set(false)">Corretoras</a>
         <a routerLink="/vendas" routerLinkActive="active" (click)="menuOpen.set(false)">Vendas</a>
+        @if (auth.user()?.perfil === 'ADMIN') { <a routerLink="/admin" routerLinkActive="active" (click)="menuOpen.set(false)">Administração</a> }
       </nav>
       <div class="topbar-actions">
         <button type="button" class="theme-toggle" (click)="themeService.toggleTheme()" [attr.aria-label]="themeService.isDark() ? 'Ativar tema claro' : 'Ativar tema escuro'">{{themeService.isDark()?'☀':'◐'}}</button>

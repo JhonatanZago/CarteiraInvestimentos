@@ -3,6 +3,7 @@ package com.example.carteirainvestimento.api;
 import com.example.carteirainvestimento.dto.common.PageResponse;
 import com.example.carteirainvestimento.dto.corretora.CorretoraResponse;
 import com.example.carteirainvestimento.dto.corretora.CorretoraCreateRequest;
+import com.example.carteirainvestimento.dto.corretora.CorretoraUpdateRequest;
 import com.example.carteirainvestimento.mapper.CorretoraMapper;
 import com.example.carteirainvestimento.service.CorretoraRegistrationService;
 import com.example.carteirainvestimento.service.CorretoraQueryService;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @RestController
 @io.swagger.v3.oas.annotations.tags.Tag(name = "Corretoras", description = "Cadastro e consulta de corretoras validadas")
@@ -40,6 +42,7 @@ public class CorretoraController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public CorretoraResponse create(@jakarta.validation.Valid @RequestBody CorretoraCreateRequest request) {
         return CorretoraMapper.toResponse(registrationService.registrar(request));
@@ -56,13 +59,22 @@ public class CorretoraController {
     }
 
     @PostMapping("/{id}/revalidacao-empresarial")
+    @PreAuthorize("hasRole('ADMIN')")
     public CorretoraResponse revalidar(@PathVariable Long id) {
         return CorretoraMapper.toResponse(registrationService.revalidar(id));
     }
 
     @org.springframework.web.bind.annotation.DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         registrationService.excluir(id);
+    }
+
+    @org.springframework.web.bind.annotation.PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public CorretoraResponse update(@PathVariable Long id,
+                                    @jakarta.validation.Valid @RequestBody CorretoraUpdateRequest request) {
+        return CorretoraMapper.toResponse(registrationService.atualizar(id, request));
     }
 }

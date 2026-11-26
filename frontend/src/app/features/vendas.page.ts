@@ -1,5 +1,4 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
 import { CarteirasApiService } from '../core/api/api.services';
@@ -13,7 +12,7 @@ type PeriodFilter = 6 | 12 | 0;
 
 @Component({
   standalone: true,
-  imports: [FormsModule, DecimalPipe, AssetLogoComponent],
+  imports: [FormsModule, AssetLogoComponent],
   templateUrl: './vendas.current.html',
   styleUrls: ['./vendas.page.scss', './vendas.analytics.scss', './vendas.combined.scss', './vendas.compact.scss', './vendas.final.scss', './vendas.chartfix.scss', './vendas.history.scss']
 })

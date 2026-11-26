@@ -60,5 +60,5 @@
 
 ## 10. Fonte EUA única
 
-- [ ] 10.1 [P0] Remover Alpha Vantage da configuração e da seleção de cotações; usar Twelve Data como única fonte de ações EUA e retornar erro de credencial configurada quando a fonte rejeitar a chave.
-- [ ] 10.2 [P1] Atualizar testes de integração/facade para Twelve Data e validar cadastro americano sem persistir dados incompletos.
+- [x] 10.1 [P0] Remover Alpha Vantage da configuração e da seleção de cotações; usar Twelve Data como única fonte de ações EUA e retornar erro de credencial configurada quando a fonte rejeitar a chave.
+- [x] 10.2 [P1] Atualizar testes de integração/facade para Twelve Data e validar cadastro americano sem persistir dados incompletos.

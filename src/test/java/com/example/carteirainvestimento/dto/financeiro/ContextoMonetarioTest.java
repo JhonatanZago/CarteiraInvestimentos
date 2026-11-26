@@ -120,4 +120,20 @@ class ContextoMonetarioTest {
                 null, new BigDecimal("-1"), CAMBIO_EM, "FX", DisponibilidadeMonetaria.UNAVAILABLE))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void rejectsMissingAvailabilityAndUnavailableConvertedValue() {
+        assertThatThrownBy(() -> new ContextoMonetario(null, null, null, null, null, null, null, null))
+                .isInstanceOf(NullPointerException.class);
+        assertThatThrownBy(() -> new ContextoMonetario(null, Moeda.BRL, BigDecimal.ONE,
+                BigDecimal.ONE, null, null, "LEGACY", DisponibilidadeMonetaria.UNAVAILABLE))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void rejectsEstimatedMissingCrossCurrencyProvenance() {
+        assertThatThrownBy(() -> ContextoMonetario.estimated(Moeda.USD, Moeda.BRL,
+                BigDecimal.ONE, BigDecimal.ONE, null, null, ""))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

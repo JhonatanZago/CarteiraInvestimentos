@@ -1,15 +1,19 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 import { of } from 'rxjs';
 import { describe, expect, it } from 'vitest';
 import { ActivatedRoute } from '@angular/router';
 import { CorretorasApiService, DashboardApiService } from '../core/api/api.services';
 import { CorretorasPage, DashboardPage } from './pages';
+import { AuthService } from '../core/auth/auth.service';
+
+const adminAuth = { user: signal({ id: 1, nome: 'Admin', email: 'admin@example.com', perfil: 'ADMIN' as const }), isAuthenticated: true };
 
 describe('CorretorasPage', () => {
   it('renders the reactive broker registration form', async () => {
     await TestBed.configureTestingModule({
       imports: [CorretorasPage],
-      providers: [{ provide: CorretorasApiService, useValue: { list: () => of({ content: [] }) } }],
+      providers: [{ provide: CorretorasApiService, useValue: { list: () => of({ content: [] }) } }, { provide: AuthService, useValue: adminAuth }],
     }).compileComponents();
     const fixture = TestBed.createComponent(CorretorasPage);
     fixture.detectChanges();
@@ -17,13 +21,13 @@ describe('CorretorasPage', () => {
   });
   it('normalizes CNPJ and CEP before sending', async () => {
     let payload: any;
-    await TestBed.configureTestingModule({ imports: [CorretorasPage], providers: [{ provide: CorretorasApiService, useValue: { list: () => of({ content: [] }), create: (value: any) => { payload = value; return of(value); } } }] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [CorretorasPage], providers: [{ provide: CorretorasApiService, useValue: { list: () => of({ content: [] }), create: (value: any) => { payload = value; return of(value); } } }, { provide: AuthService, useValue: adminAuth }] }).compileComponents();
     const page = TestBed.createComponent(CorretorasPage).componentInstance;
     page.form.setValue({ cnpj: '12.345.678/0001-90', cep: '12345-678', numero: '10', complemento: '' }); page.save();
     expect(payload.cnpj).toBe('12345678000190'); expect(payload.cep).toBe('12345678');
   });
   it('preserves broker values when the request fails', async () => {
-    await TestBed.configureTestingModule({ imports: [CorretorasPage], providers: [{ provide: CorretorasApiService, useValue: { list: () => of({ content: [] }), create: () => { throw new Error('fail'); } } }] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [CorretorasPage], providers: [{ provide: CorretorasApiService, useValue: { list: () => of({ content: [] }), create: () => { throw new Error('fail'); } } }, { provide: AuthService, useValue: adminAuth }] }).compileComponents();
     const page = TestBed.createComponent(CorretorasPage).componentInstance; page.form.setValue({ cnpj: '123', cep: '456', numero: '7', complemento: '' });
     expect(() => page.save()).toThrow(); expect(page.form.controls.cnpj.value).toBe('123');
   });
@@ -47,7 +51,7 @@ describe('DashboardPage', () => {
 
 describe('frontend form usability', () => {
   it('keeps labels and validation affordances visible for broker fields', async () => {
-    await TestBed.configureTestingModule({ imports: [CorretorasPage], providers: [{ provide: CorretorasApiService, useValue: { list: () => of({ content: [] }) } }] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [CorretorasPage], providers: [{ provide: CorretorasApiService, useValue: { list: () => of({ content: [] }) } }, { provide: AuthService, useValue: adminAuth }] }).compileComponents();
     const fixture = TestBed.createComponent(CorretorasPage); fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[aria-label="CNPJ"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[aria-label="CEP"]')).not.toBeNull();

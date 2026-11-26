@@ -165,6 +165,42 @@ class MarketInsightEvolutionTest {
         assertThat(result.disponibilidade()).isEqualTo(DisponibilidadeInsight.UNAVAILABLE);
     }
 
+    @Test
+    void prefersAvailableDuplicateIndicatorAndMarksCachedValuesStaleAfterFailure() {
+        var failingAfterFirst = new MarketIndicatorAdapter() {
+            int calls;
+            public List<com.example.carteirainvestimento.dto.insight.IndicadorMercadoResponse> buscarIndicadores() {
+                if (++calls > 1) throw new IllegalStateException("down");
+                return List.of(new com.example.carteirainvestimento.dto.insight.IndicadorMercadoResponse(
+                        "USD", "Dollar", null, null, OffsetDateTime.now(), DisponibilidadeInsight.UNAVAILABLE),
+                        new com.example.carteirainvestimento.dto.insight.IndicadorMercadoResponse(
+                        "USD", "Dollar", new BigDecimal("5"), null, OffsetDateTime.now(), DisponibilidadeInsight.AVAILABLE));
+            }
+        };
+        var service = new MarketInsightService(mock(CarteiraRepository.class), mock(AtivoCarteiraRepository.class),
+                List.of(failingAfterFirst), mock(PortfolioSnapshotRepository.class), mock(HistoricoCotacaoRepository.class),
+                mock(YahooFinanceIncomeAdapter.class), mock(BrapiIncomeAdapter.class));
+        assertThat(service.indicadores().getFirst().valor()).isEqualByComparingTo("5");
+        assertThat(service.indicadores().getFirst().disponibilidade()).isEqualTo(DisponibilidadeInsight.AVAILABLE);
+    }
+
+    @Test
+    void ignoresForeignPositionsAndDividendsBeforeTheFirstPurchase() {
+        CarteiraRepository carteiras = mock(CarteiraRepository.class);
+        AtivoCarteiraRepository ativos = mock(AtivoCarteiraRepository.class);
+        BrapiIncomeAdapter brapi = mock(BrapiIncomeAdapter.class);
+        Acao br = new Acao(); br.setTicker("PETR4"); br.setMoeda(com.example.carteirainvestimento.enums.Moeda.BRL);
+        Acao us = new Acao(); us.setTicker("AAPL"); us.setMoeda(com.example.carteirainvestimento.enums.Moeda.USD);
+        AtivoCarteira p1 = new AtivoCarteira(); p1.setAcao(br); p1.setQuantidade(BigDecimal.ONE); p1.setDataPrimeiraCompra(java.time.LocalDate.of(2026, 9, 2));
+        AtivoCarteira p2 = new AtivoCarteira(); p2.setAcao(us); p2.setQuantidade(BigDecimal.ONE); p2.setDataPrimeiraCompra(java.time.LocalDate.of(2026, 1, 1));
+        when(carteiras.existsById(10L)).thenReturn(true); when(ativos.findByCarteiraId(10L)).thenReturn(List.of(p1, p2));
+        when(brapi.buscarDividendos(List.of("PETR4"))).thenReturn(Map.of("PETR4", List.of(
+                new YahooFinanceIncomeAdapter.DividendEvent("PETR4", BigDecimal.TEN, OffsetDateTime.parse("2026-09-01T00:00:00Z")))));
+        var service = new MarketInsightService(carteiras, ativos, List.of(), mock(PortfolioSnapshotRepository.class), mock(HistoricoCotacaoRepository.class), mock(YahooFinanceIncomeAdapter.class), brapi);
+        assertThat(service.proventos(10L).proximosProventos()).isEqualByComparingTo("0.00");
+        verify(brapi).buscarDividendos(List.of("PETR4"));
+    }
+
     private PortfolioSnapshot snapshot(String timestamp, String invested, String current) {
         PortfolioSnapshot snapshot = new PortfolioSnapshot();
         snapshot.setDataHora(OffsetDateTime.parse(timestamp).withOffsetSameInstant(ZoneOffset.UTC));

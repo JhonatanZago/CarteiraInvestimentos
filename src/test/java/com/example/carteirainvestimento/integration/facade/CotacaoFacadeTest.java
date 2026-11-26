@@ -20,8 +20,8 @@ class CotacaoFacadeTest {
     @Test
     void selectsBrapiForBrazilAndTwelveDataForUsa() {
         CotacaoAdapter brapi = adapter(Mercado.BRASIL, FonteCotacao.BRAPI);
-        CotacaoAdapter alphaVantage = adapter(Mercado.EUA, FonteCotacao.TWELVE_DATA);
-        CotacaoFacade facade = new CotacaoFacade(List.of(brapi, alphaVantage));
+        CotacaoAdapter twelveData = adapter(Mercado.EUA, FonteCotacao.TWELVE_DATA);
+        CotacaoFacade facade = new CotacaoFacade(List.of(brapi, twelveData));
 
         assertThat(facade.buscarCotacao("PETR4", Mercado.BRASIL).fonte()).isEqualTo(FonteCotacao.BRAPI);
         assertThat(facade.buscarCotacao("MSFT", Mercado.EUA).fonte()).isEqualTo(FonteCotacao.TWELVE_DATA);
