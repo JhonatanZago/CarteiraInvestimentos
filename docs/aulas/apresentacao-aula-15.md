@@ -82,6 +82,14 @@ Conclua que o projeto possui suite automatizada, dois ciclos TDD RED legitimos,
 relatorios reproduziveis e portao minimo aprovado. As pendencias sao atingir
 80% de ramos, habilitar o smoke test em PostgreSQL controlado e apresentar os
 materiais/evidencias externas exigidos pela disciplina.
+## Atualizacao final — Etapa 08
+
+Apresente os resultados finais comprovados: 337 testes backend, 74 testes
+Angular, Instructions 95,0759%, Branches 85,0520%, Lines 95,5692%, quality
+gate PASS e PostgreSqlSmokeTest isolado aprovado. Explique que os ciclos RED
+legítimos são os dois documentados; os demais testes são Green-first,
+regressão, fixtures ou integração conforme o caso.
+
 ## Nota de validação 81.6
 
 A meta de branches acima de 85% fica pendente enquanto a execução limpa do Gradle não for reproduzível. Falhas do reporter ou outputs inconsistentes não devem ser convertidos em cobertura, aprovação ou novos testes artificiais.

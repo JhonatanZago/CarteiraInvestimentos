@@ -127,6 +127,46 @@ banco real ou volume existente foi acessado. A change administrativa esta em
 
 ## Atualizacao 04.4
 
+## Atualizacao 06
+
+## Atualizacao 06.1
+
+## Atualizacao 07
+
+## Atualizacao 08
+
+Encerramento técnico para entrega acadêmica. Foram preservados os resultados
+de backend, Angular, JaCoCo, quality gate, JAR, H2, PostgreSQL 16.15, Flyway,
+Hibernate validate, validação financeira HTTP e OpenSpec 47/47.
+
+Foram criados `docs/entrega/roteiro-apresentacao.md`,
+`docs/entrega/guia-execucao.md` e `docs/entrega/checklist-entrega-final.md`.
+O README foi complementado com resultados, execução via JAR e referências aos
+guias. Postman/Newman e validação real do provedor BrasilAPI permanecem
+PENDING, sem serem apresentados como aprovados.
+
+As três collections Postman foram validadas estruturalmente, mas não houve
+execução efetiva por ausência de Newman/Postman CLI. Os contratos HTTP
+PowerShell anteriores não foram apresentados como execução Postman.
+
+A integração empresarial interna possui fixtures e testes para sucesso,
+indisponibilidade, CNPJ inválido, empresa inativa e preservação de identidade.
+A chamada real anterior ao BrasilAPI retornou 502 e permanece pendente como
+validação externa.
+
+O XML atual do `PostgreSqlSmokeTest` foi preservado em
+`.ci-local-reports/etapa-06/postgresql/` e confirma `tests=1`, `failures=0`,
+`errors=0` e `skipped=0`, com timestamp `2026-11-26T23:25:11.914Z`.
+Com isso, a task administrativa 2.3 foi concluída e a change administrativa
+passou a 15/15 tasks. As duas changes avaliadas totalizam 47/47 tasks.
+
+PostgreSQL 16.15 foi validado em container descartável com o JAR atual em
+Java 21. Flyway aplicou V1, criou `flyway_schema_history`, Hibernate validate
+iniciou com PostgreSQLDialect e a segunda inicialização não reaplicou a
+migration. O `PostgreSqlSmokeTest` foi executado sem skip, mas falhou por
+timeout de conectividade do processo Windows ao IP interno Docker. A task
+administrativa 2.3 permanece pendente.
+
 Encerramento técnico consolidado. Foram preservados 337 testes backend, 74
 testes Angular, JaCoCo acima de 85% nas três métricas, quality gate PASS e o
 JAR executável validado com Java 21/H2 descartável.

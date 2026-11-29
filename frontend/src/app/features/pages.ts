@@ -175,7 +175,7 @@ export class CorretorasPage {
         (keyup.enter)="lookup(tickerLookup.value)"
       />
     </header>
-    <section class="panel asset-form-card">
+    @if (auth.user()?.perfil === 'ADMIN') { <section class="panel asset-form-card">
       <form class="asset-form-grid" [formGroup]="form" (ngSubmit)="save()">
         <label>Ticker<input formControlName="ticker" placeholder="Ex.: PETR4" aria-label="Ticker" /></label><small class="help-text">Código de negociação do ativo na bolsa.</small><select
           formControlName="countryCode"
@@ -189,7 +189,7 @@ export class CorretorasPage {
         </button>
       </form>
       @if (error()) { <p role="alert" class="notice error">{{ error() }}</p> }
-    </section>
+    </section> }
     @if (loading()) {
       <app-loading />
     } @else if (!items().length) {
@@ -216,7 +216,9 @@ export class CorretorasPage {
                 <td>{{ item.nomeEmpresa }}</td>
                 <td>{{ money(item.cotacaoAtual, item.moeda) }}</td>
                 <td>
+                  @if (auth.user()?.perfil === 'ADMIN') {
                   <button
+                    type="button"
                     class="secondary"
                     [disabled]="refreshing() === item.id"
                     (click)="refresh(item)"
@@ -225,6 +227,7 @@ export class CorretorasPage {
                   </button>
                   <button class="danger" type="button" [disabled]="deleting()" [attr.title]="'Excluir ativo'" [attr.aria-label]="'Excluir ativo ' + item.ticker" (click)="requestDelete(item)">Excluir</button>
                   <button class="secondary" type="button" [disabled]="revalidating() === item.id" (click)="revalidate(item)">{{ revalidating() === item.id ? 'Validando…' : 'Validar mercado' }}</button>
+                  } @else { <span class="muted">Consulta</span> }
                 </td>
               </tr>
             }
@@ -239,6 +242,7 @@ export class AcoesPage {
   private readonly api = inject(AcoesApiService);
   private readonly fb = inject(FormBuilder);
   private readonly notice = inject(NotificationService);
+  readonly auth = inject(AuthService);
   readonly money = money;
   readonly items = signal<Acao[]>([]);
   readonly loading = signal(true);

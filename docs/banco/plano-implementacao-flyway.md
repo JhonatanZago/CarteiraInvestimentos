@@ -150,6 +150,20 @@ tentada somente verificando o Docker local; o daemon nao estava acessivel no
 pipe `docker_engine`, portanto nao houve criacao de banco ou execucao de
 smoke test. Nao ha evidencia suficiente para afirmar equivalencia PostgreSQL.
 
+## Atualizacao — Comando 06
+
+## Atualizacao — Comando 06.1
+
+O `PostgreSqlSmokeTest` manual foi confirmado pelo XML atual, sem testes
+ignorados, falhas ou erros. O artefato foi preservado em
+`.ci-local-reports/etapa-06/postgresql/`; a task 2.3 está concluída.
+
+A validação PostgreSQL foi executada em container descartável PostgreSQL
+16.15. O JAR atual aplicou a migration V1 via Flyway, criou o histórico e
+iniciou com Hibernate validate. A segunda inicialização não reaplicou a
+migration. O PostgreSqlSmokeTest Windows foi executado, mas ficou bloqueado
+por timeout de rede até o IP interno Docker; a task 2.3 permanece pendente.
+
 ## Atualizacao - implementacao isolada do V1
 
 Na validacao isolada posterior, foram adicionados o starter do Flyway, o

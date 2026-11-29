@@ -858,6 +858,28 @@ Este projeto possui finalidade **acadêmica e educacional** e não constitui rec
 
 ---
 
+## Entrega acadêmica e execução atual
+
+O sistema implementa autenticação JWT, autorização USER/ADMIN, ownership de
+carteiras, compras repetidas com preço médio, vendas, dashboard, administração
+de usuários/corretoras, Flyway e integrações externas configuráveis.
+
+Resultados comprovados: 337 testes backend, 74 testes Angular, build Angular
+aprovado, Instructions 95,0759%, Branches 85,0520%, Lines 95,5692%, quality
+gate PASS, PostgreSQL 16.15/Flyway/Hibernate validate PASS e OpenSpec 47/47.
+
+Para executar o artefato atual:
+
+```powershell
+$env:AUTH_JWT_SECRET = 'segredo-local-com-pelo-menos-32-caracteres'
+java -jar .\build\libs\CarteiraInvestimento-0.0.1-SNAPSHOT.jar --server.port=8081
+```
+
+O frontend usa `npm start` em `frontend` na porta 4200 e o proxy encaminha
+`/api/v1` para o backend em 8081. Consulte
+`docs/entrega/guia-execucao.md` e `docs/entrega/checklist-entrega-final.md`
+para execução completa e limitações.
+
 ## 📄 Licença
 
 Projeto desenvolvido para fins acadêmicos e educacionais.

@@ -52,6 +52,16 @@ fluxo financeiro adicional foi declarado como PASS.
 
 ## Atualização 04.3.3
 
+## Atualização 07
+
+As três collections Postman foram conferidas como JSON válido, mas não foram
+executadas porque Newman/Postman CLI não estão disponíveis. Os resultados HTTP
+anteriores permanecem separados de uma execução Postman efetiva.
+
+A revalidação empresarial interna está coberta por fixtures e testes do
+`CorretoraRegistrationService`; a chamada real anterior retornou 502 e segue
+classificada como dependência externa não aprovada.
+
 O JAR executável atual foi iniciado diretamente com Java 21 em H2 descartável.
 As compras repetidas, o preço médio, as três vendas, o histórico, o resultado
 realizado e o dashboard foram validados por HTTP real. O resultado realizado

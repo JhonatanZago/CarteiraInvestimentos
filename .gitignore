@@ -93,6 +93,7 @@ coverage/
 # Bancos de dados locais
 *.mv.db
 *.trace.db
+*.lock.db
 
 # Credenciais e configurações privadas
 !.env.exemple

@@ -68,6 +68,23 @@ class NegativeAuthorizationSecurityTest {
     }
 
     @Test
+    void userCannotMutateAssets() throws Exception {
+        String email = uniqueEmail("asset-user");
+        register(email);
+        String token = loginToken(email);
+
+        mockMvc.perform(post("/api/v1/acoes")
+                        .header("Authorization", bearer(token))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ticker\":\"USER1\",\"countryCode\":\"BR\"}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(delete("/api/v1/acoes/{id}", 999999L)
+                        .header("Authorization", bearer(token)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void loginSuccessAndFailureDoNotExposeRefreshTokensOrCredentials() throws Exception {
         String email = uniqueEmail("login-negative");
         register(email);

@@ -46,6 +46,27 @@ no named pipe do Docker). Nao ha Testcontainers configurado no projeto e
 nenhuma instancia PostgreSQL descartavel autorizada foi usada. Resultado:
 `BLOCKED` para a validacao PostgreSQL; nao houve simulacao de aprovacao.
 
+## Atualizacao — Comando 06
+
+## Atualizacao — Comando 06.1
+
+O XML atual do `PostgreSqlSmokeTest` foi preservado em
+`.ci-local-reports/etapa-06/postgresql/`. A execução confirma `tests=1`,
+`failures=0`, `errors=0` e `skipped=0`, com timestamp
+`2026-11-26T23:25:11.914Z`. A task OpenSpec administrativa 2.3 foi marcada
+concluída; a change passou a 15/15 tasks.
+
+O Docker Desktop foi acessado fora do sandbox e foi criado um PostgreSQL 16.15
+descartável sem tocar nos containers existentes. O JAR atual foi executado em
+Java 21 na mesma rede interna. Flyway validou e aplicou a V1 em banco vazio;
+Hibernate validate iniciou com PostgreSQLDialect. Na segunda inicialização,
+Flyway informou que o schema estava na versão 1 e não havia migration a
+executar. O histórico registrou uma única migration bem-sucedida.
+
+O `PostgreSqlSmokeTest` foi executado sem skip, mas falhou porque o processo
+Windows não alcançou o IP interno Docker (`SocketTimeoutException`). A task
+OpenSpec 2.3 permanece pendente; não há aprovação artificial do smoke test.
+
 ## Comparacao de schemas
 
 H2 Flyway + Hibernate `validate`: PASS. A equivalencia estrutural completa

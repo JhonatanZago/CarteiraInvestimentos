@@ -52,5 +52,12 @@ URLs: `http://127.0.0.1:4200` e backend `http://127.0.0.1:8081`.
 | Revalidação | Resultado real exibido corretamente | [ ] | |
 | Logout | Sessão encerrada | [ ] | |
 
+## Postman e revalidação empresarial
+
+Newman/Postman CLI não estavam disponíveis. Execute as três collections no
+Postman Desktop após preencher somente variáveis locais. A revalidação deve
+ser marcada separadamente como sucesso real do provedor ou falha externa 502;
+não usar fixtures como prova do provedor real.
+
 Automação visual de navegador não estava disponível na validação técnica;
 este roteiro não deve ser reportado como executado sem preencher os resultados.

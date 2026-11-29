@@ -10,7 +10,7 @@
 
 - [x] 2.1 Add service tests for update, duplicate identity, invalid input, missing broker, and revalidation outcomes using mocked integrations.
 - [x] 2.2 Add API/security tests for USER 403, anonymous 401, ADMIN success, consultation access, and ownership isolation.
-- [ ] 2.3 Run the existing Flyway/H2 validation tests and the PostgreSQL smoke test without real database access; record availability and failures.
+- [x] 2.3 Run the existing Flyway/H2 validation tests and the PostgreSQL smoke test without real database access; record availability and failures.
 
 ## 3. Contracts, coverage and verification
 

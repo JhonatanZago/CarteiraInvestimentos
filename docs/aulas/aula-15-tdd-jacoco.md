@@ -133,6 +133,18 @@ Para executar em ambiente controlado:
 Credenciais devem ser fornecidas fora do repositorio. O teste nao foi ativado
 nem modificado nesta etapa.
 
+## Atualizacao final — Etapa 08
+
+Os resultados atuais aprovados são 337 testes backend na execução global,
+74 testes Angular, Instructions 95,0759%, Branches 85,0520%, Lines 95,5692%
+e quality gate PASS. O PostgreSqlSmokeTest foi posteriormente executado com
+`tests=1`, `failures=0`, `errors=0` e `skipped=0`.
+
+Os dois ciclos RED→GREEN documentados permanecem os únicos ciclos TDD
+comprovados. Testes posteriores são classificados como Green-first, regressão,
+fixtures ou integração HTTP conforme suas evidências; não são apresentados
+como TDD RED sem registro de falha inicial.
+
 ## Limitacoes e conclusao
 
 Os dois ciclos RED legitimos estao documentados. Os demais testes sao
