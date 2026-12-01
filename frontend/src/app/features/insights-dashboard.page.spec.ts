@@ -179,4 +179,128 @@ describe('InsightsDashboardPage', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Recebido confirmado');
     expect(fixture.nativeElement.textContent).not.toContain('Estimado em 12 meses');
   });
+
+  it('formats indicators and distinguishes available, stale and invalid quotes', async () => {
+    const fixture = await configure({ getPortfolio: () => of(dashboard) }, { indicators: () => of([]), evolution: () => of([]), income: () => of(null) });
+    const page = fixture.componentInstance;
+    expect(page.percent(null)).toContain('Indispon');
+    expect(page.percent(Number.POSITIVE_INFINITY)).toContain('Indispon');
+    expect(page.dateTime('not-a-date')).toContain('Data');
+    expect(page.signedMoney(-2)).toContain('-');
+    expect(page.signedPercent(2)).toContain('+');
+
+    const available = { codigo: 'IBOV', valor: 142350, variacaoPercentual: 1.25, disponibilidade: 'AVAILABLE' } as any;
+    const falling = { ...available, codigo: 'CDI', valor: 1.25, variacaoPercentual: -1, disponibilidade: 'AVAILABLE' };
+    const steady = { ...available, codigo: 'OTHER', variacaoPercentual: 0 };
+    const stale = { ...available, disponibilidade: 'STALE' };
+    const invalid = { ...available, valor: Number.NaN };
+    expect(page.indicatorAvailable(available)).toBe(true);
+    expect(page.indicatorAvailable(stale)).toBe(false);
+    expect(page.indicatorAvailable(invalid)).toBe(false);
+    expect(page.indicatorTone(available)).toBe('positive');
+    expect(page.indicatorTone(falling)).toBe('negative');
+    expect(page.indicatorTone({ ...steady, variacaoPercentual: null })).toBe('neutral');
+    expect(page.indicatorStatus(available)).toContain('alta');
+    expect(page.indicatorStatus(falling)).toContain('queda');
+    expect(page.indicatorStatus(steady)).toContain('Est');
+    expect(page.indicatorStatus(stale)).toContain('pendente');
+    expect(page.indicatorReason(stale)).toContain('v');
+    expect(page.indicatorReason(invalid)).toContain('fonte');
+    expect(page.indicatorValue(available)).toContain('pts');
+    expect(page.indicatorValue(falling)).toContain('a.a.');
+    expect(page.indicatorValue(invalid)).toContain('Indispon');
+    expect(page.indicatorValue(steady)).toContain('R$');
+    expect(page.compactMoney(1500)).toContain('R$');
+    expect(page.shortFullDate('2026-01-01')).not.toBe('');
+  });
+
+  it('handles evolution aliases, invalid points, every period and single-point chart bounds', async () => {
+    const fixture = await configure({ getPortfolio: () => of(dashboard) }, { indicators: () => of([]), evolution: () => of([]), income: () => of(null) });
+    const page = fixture.componentInstance;
+    page.evolution.set([
+      { timestamp: '2024-01-01T00:00:00Z', investedAmount: 100, currentAmount: 100, resultAmount: 0, returnPercentage: null },
+      { referenciaEm: '2026-01-01T00:00:00Z', valorInvestido: 100, valorAtual: 110, disponibilidade: 'AVAILABLE' },
+      { referenciaEm: '2026-02-01T00:00:00Z', valorInvestido: 100, valorAtual: 90, disponibilidade: 'AVAILABLE' },
+      { referenciaEm: 'bad-date', valorInvestido: 10, valorAtual: 12, disponibilidade: 'UNAVAILABLE' },
+      { referenciaEm: null, valorInvestido: 10, valorAtual: 12, disponibilidade: 'UNAVAILABLE' },
+    ] as any);
+    expect(page.sortedEvolution()).toHaveLength(3);
+    expect(page.sortedEvolution()[1].result).toBe(10);
+    expect(page.sortedEvolution()[1].returnPercentage).toBe(10);
+    page.period.set('1M'); expect(page.filteredEvolution()).toHaveLength(2);
+    page.period.set('3M'); expect(page.filteredEvolution()).toHaveLength(2);
+    page.period.set('6M'); expect(page.filteredEvolution()).toHaveLength(2);
+    page.period.set('1A'); expect(page.filteredEvolution()).toHaveLength(2);
+    page.period.set('TUDO'); expect(page.filteredEvolution()).toHaveLength(3);
+    page.heroPeriod.set('1M'); expect(page.heroFilteredEvolution()).toHaveLength(1);
+    page.heroPeriod.set('3M'); expect(page.heroFilteredEvolution()).toHaveLength(2);
+    page.heroPeriod.set('6M'); expect(page.heroFilteredEvolution()).toHaveLength(2);
+    page.heroPeriod.set('1A'); expect(page.heroFilteredEvolution()).toHaveLength(2);
+    page.period.set('TUDO'); page.heroPeriod.set('TUDO');
+    page.evolution.set([{ referenciaEm: '2026-02-01T00:00:00Z', valorInvestido: 100, valorAtual: 110, disponibilidade: 'AVAILABLE' }] as any);
+    expect(page.chartPoints()[0].x).toBe(346);
+    expect(page.dateTicks()).toHaveLength(1);
+    expect(page.chartBounds().min).toBeLessThan(page.chartBounds().max);
+    expect(page.heroChartPoints()[0].x).toBe(240);
+    expect(page.heroAreaPath()).toContain('Z');
+    page.evolution.set([]);
+    expect(page.chartBounds()).toEqual({ min: 0, max: 1 });
+    expect(page.heroAreaPath()).toBe('');
+    expect(page.dateTicks()).toEqual([]);
+  });
+
+  it('covers currency exposure, portfolio concentration, allocation tooltips and country shares', async () => {
+    const fixture = await configure({ getPortfolio: () => of(dashboard) }, { indicators: () => of([]), evolution: () => of([]), income: () => of(null) });
+    const page = fixture.componentInstance;
+    const holdings = [
+      { ...dashboard.composicao[0], posicaoId: 1, acaoId: 1, ticker: 'BRL1', valorAtual: 100, valorAtualConvertidoBase: 100, resultado: 10, rentabilidadePercentual: 10, mercado: 'BRASIL', moeda: 'BRL' },
+      { ...dashboard.composicao[0], posicaoId: 2, acaoId: 2, ticker: 'USD1', valorAtual: 50, valorAtualConvertidoBase: 250, resultado: -5, rentabilidadePercentual: -5, mercado: 'EUA', moeda: 'USD' },
+      { ...dashboard.composicao[0], posicaoId: 3, acaoId: 3, ticker: 'ZERO', valorAtual: 0, valorAtualConvertidoBase: 0, rentabilidadePercentual: null, moeda: '' },
+      { ...dashboard.composicao[0], posicaoId: 4, acaoId: 4, ticker: 'NULL', valorAtual: null, valorAtualConvertidoBase: null, rentabilidadePercentual: Number.NaN },
+    ];
+    page.dashboard.set({ ...dashboard, composicao: holdings } as any);
+    expect(page.allocation().map(item => item.ticker)).toEqual(['BRL1', 'USD1']);
+    expect(page.allocationTotal()).toBe(350);
+    expect(page.allocationTooltip(page.allocation()[0])).not.toContain('Equivalente');
+    expect(page.allocationTooltip(page.allocation()[1])).toContain('Equivalente');
+    expect(page.largestAllocation()?.ticker).toBe('BRL1');
+    expect(page.concentrationLabel()).toBe('Moderada');
+    expect(page.currencyExposures().map(item => item.currency)).toEqual(['USD', 'BRL']);
+    expect(page.resultForCurrency('BRL')).toBe(10);
+    expect(page.resultForCurrency('EUR')).toBe(0);
+    expect(page.profitCount()).toBe(1);
+    expect(page.lossCount()).toBe(1);
+    expect(page.countryShare('BRASIL')).toBeCloseTo(100 / 350 * 100);
+    expect(page.countryShare('EUA')).toBeCloseTo(250 / 350 * 100);
+
+    page.currencyAnalysis.set({ exposicoes: [{ moeda: 'eur', nome: 'Euro', valorOriginal: 8, percentual: 12 }], resultadosPorMoeda: [{ moeda: 'brl', resultado: 33 }] } as any);
+    expect(page.currencyExposures()[0]).toMatchObject({ currency: 'EUR', value: 8 });
+    expect(page.resultForCurrency('BRL')).toBe(33);
+    page.dashboard.set({ ...dashboard, composicao: [{ ...holdings[0], valorAtual: 0, valorAtualConvertidoBase: 0 }] } as any);
+    expect(page.countryShare('BRASIL')).toBe(0);
+    expect(page.largestAllocation()).toBeNull();
+    expect(page.concentrationLabel()).toBe('Baixa');
+  });
+
+  it('ignores repeat portfolio changes and clamps hero-chart pointer selection', async () => {
+    const fixture = await configure({ getPortfolio: () => of(dashboard) }, { indicators: () => of([]), evolution: () => of([]), income: () => of(null) });
+    const page = fixture.componentInstance;
+    page.evolution.set([
+      { referenciaEm: '2026-01-01T00:00:00Z', valorInvestido: 100, valorAtual: 110, disponibilidade: 'AVAILABLE' },
+      { referenciaEm: '2026-02-01T00:00:00Z', valorInvestido: 100, valorAtual: 120, disponibilidade: 'AVAILABLE' },
+    ]);
+    const initialId = page.selectedId();
+    page.changePortfolio(initialId);
+    expect(page.selectedId()).toBe(initialId);
+    page.selectHeroPoint({ currentTarget: { getBoundingClientRect: () => ({ left: 0, width: 0 }) }, clientX: 10 } as any);
+    expect(page.hoveredHeroPoint()).toBeNull();
+    page.selectHeroPoint({ currentTarget: { getBoundingClientRect: () => ({ left: 0, width: 100 }) }, clientX: 120 } as any);
+    expect(page.hoveredHeroPoint()?.x).toBe(472);
+    expect(page.heroTooltip()?.hasVariation).toBe(true);
+    expect(page.heroTooltipLeft()).toBe(82);
+    page.hoveredHeroPoint.set(page.heroChartPoints()[0]);
+    expect(page.heroTooltip()?.hasVariation).toBe(false);
+    page.hoveredHeroPoint.set(null);
+    expect(page.heroTooltipLeft()).toBe(50);
+  });
 });

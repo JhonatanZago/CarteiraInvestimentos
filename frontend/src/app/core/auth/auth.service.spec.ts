@@ -76,4 +76,18 @@ describe('AuthService security boundary', () => {
     expect(service.token).toBeNull();
     expect(service.user()).toBeNull();
   });
+
+  it('registers users and loads the current authenticated user', () => {
+    configure(); const service = TestBed.inject(AuthService); const http = TestBed.inject(HttpTestingController);
+    service.register({ nome: 'New', email: 'new@example.com', senha: 'secret', confirmacaoSenha: 'secret' }).subscribe();
+    const register = http.expectOne('/api/v1/auth/cadastro'); expect(register.request.method).toBe('POST'); expect(register.request.withCredentials).toBe(true); register.flush({ id: 4, nome: 'New', email: 'new@example.com', perfil: 'USER' });
+    service.me().subscribe(); const me = http.expectOne('/api/v1/auth/me'); expect(me.request.method).toBe('GET'); me.flush({ id: 4, nome: 'New', email: 'new@example.com', perfil: 'USER' });
+    expect(service.user()?.email).toBe('new@example.com');
+  });
+
+  it('returns the cached restore state after the first initialization', () => {
+    configure(); const service = TestBed.inject(AuthService); const http = TestBed.inject(HttpTestingController);
+    service.restore().subscribe(); http.expectOne('/api/v1/auth/refresh').flush({ accessToken: 'token', expiresInSeconds: 900, usuario: { id: 1, nome: 'User', email: 'user@example.com', perfil: 'USER' } });
+    let restored: boolean | undefined; service.restore().subscribe(value => restored = value); expect(restored).toBe(true); expect(service.isAuthenticated).toBe(true);
+  });
 });

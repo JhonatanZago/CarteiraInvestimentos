@@ -36,13 +36,18 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
-## Running unit tests
+## Testes no navegador e cobertura
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Na pasta `frontend`, instale as dependências com `npm ci` e o Chromium do Playwright com `npx playwright install chromium`. O builder de testes do Angular usa Vitest em Browser Mode, com o provider Playwright e Chromium; as chamadas de API nos testes são simuladas.
 
-```bash
-ng test
+```powershell
+npm run test:browser         # Chromium headless
+npm run test:browser:headed  # Chromium visível
+npm run test:coverage        # Chromium headless, relatório e quality gate
+npm run test:ci              # mesmo quality gate
 ```
+
+A cobertura utiliza `@vitest/coverage-v8`, inclui os arquivos TypeScript de `src` e exige pelo menos 86% em statements, branches, functions e lines. O comando retorna erro se qualquer limite não for atingido. O relatório HTML navegável é gerado em `frontend/coverage/index.html`; no PowerShell, a partir da pasta `frontend`, abra-o com `Start-Process (Resolve-Path 'coverage/index.html')`.
 
 ## Running end-to-end tests
 

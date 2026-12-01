@@ -3,11 +3,11 @@
 | Requisito | Status | Evidência |
 |---|---|---|
 | Backend Java 21/Spring Boot | PASS | JAR e suíte aprovados |
-| 337 testes backend globais | PASS | Relatórios preservados |
+| 358 testes backend globais | PASS | `.ci-local-reports/etapa-09/approved-final/` |
 | 74 testes Angular/build | PASS | Evidências anteriores |
-| JaCoCo Instructions 95,0759% | PASS | Relatório aprovado |
-| JaCoCo Branches 85,0520% | PASS | Quality gate |
-| JaCoCo Lines 95,5692% | PASS | Quality gate |
+| JaCoCo Instructions 95,364% | PASS | XML/HTML etapa-09 |
+| JaCoCo Branches 87,228% | PASS | Gate mínimo 0,87 aprovado |
+| JaCoCo Lines 95,5692% | PASS | XML/HTML etapa-09 |
 | PostgreSQL 16.15 | PASS | Etapa 06 |
 | Flyway V1 | PASS | Etapa 06 |
 | Hibernate validate | PASS | Etapa 06 |
@@ -28,3 +28,4 @@
 - `.ci-local-reports/etapa-06/`
 - `.ci-local-reports/etapa-07/`
 - `.ci-local-reports/etapa-08/`
+- `.ci-local-reports/etapa-09/approved-final/`

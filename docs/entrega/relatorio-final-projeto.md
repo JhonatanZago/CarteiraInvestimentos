@@ -4,6 +4,8 @@ Data da consolidação: 26/11/2026.
 
 ## Resultado executivo
 
+Atualização Etapa 09: a suíte global final passou com 358 testes, 0 falhas, 0 erros e 1 ignorado. JaCoCo registrou Instructions 95,364%, Branches 87,228% (922/1.057) e Lines 95,5692%; o gate mínimo de Branches 0,87 também passou.
+
 Atualização do Comando 04.1: a suíte global e o quality gate JaCoCo foram executados com sucesso; permanecem pendentes somente PostgreSQL descartável e execução efetiva via Postman/Newman.
 
 O sistema está funcionalmente preparado para entrega. A suíte global e o JaCoCo foram aprovados; permanecem pendentes somente PostgreSQL descartável e execução efetiva via Postman/Newman.

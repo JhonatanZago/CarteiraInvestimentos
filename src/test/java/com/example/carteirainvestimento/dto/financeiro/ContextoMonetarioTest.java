@@ -136,4 +136,20 @@ class ContextoMonetarioTest {
                 BigDecimal.ONE, BigDecimal.ONE, null, null, ""))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void rejectsEveryMissingAvailableValueAndCrossCurrencySource() {
+        assertThatThrownBy(() -> ContextoMonetario.available(Moeda.BRL, null,
+                BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, CAMBIO_EM, "FX"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ContextoMonetario.available(Moeda.BRL, Moeda.BRL,
+                null, BigDecimal.ONE, BigDecimal.ONE, CAMBIO_EM, "IDENTITY"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ContextoMonetario.available(Moeda.USD, Moeda.BRL,
+                BigDecimal.ONE, BigDecimal.ONE, BigDecimal.ONE, CAMBIO_EM, null))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> ContextoMonetario.estimated(Moeda.BRL, Moeda.BRL,
+                BigDecimal.ONE, BigDecimal.TWO, BigDecimal.ONE, CAMBIO_EM, "IDENTITY"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

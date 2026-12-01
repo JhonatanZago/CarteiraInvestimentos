@@ -37,6 +37,15 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void returnsUnsupportedMediaTypeForUnsupportedRequestContent() throws Exception {
+        mockMvc.perform(post("/validation-test")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("invalid"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test
     void mapsApplicationErrorsToStableHttpStatusesWithoutSensitiveDetails() throws Exception {
         mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/error/400"))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("BUSINESS_RULE_VIOLATION"));

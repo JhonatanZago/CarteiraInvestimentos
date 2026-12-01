@@ -120,6 +120,23 @@ class ExchangeRateServiceTest {
     }
 
     @Test
+    void refreshesWhenClockMovesBeforeCachedSample() {
+        MutableClock clock = new MutableClock(NOW);
+        AtomicInteger calls = new AtomicInteger();
+        MarketIndicatorAdapter source = () -> {
+            calls.incrementAndGet();
+            return List.of(indicator(new BigDecimal("5.25"), REFERENCE, DisponibilidadeInsight.AVAILABLE));
+        };
+        var service = new ExchangeRateService(List.of(source), clock);
+
+        service.usdToBrlContext();
+        clock.advance(Duration.ofMinutes(-1));
+        service.usdToBrlContext();
+
+        assertThat(calls).hasValue(2);
+    }
+
+    @Test
     void handlesNullCurrenciesAndProviderExceptionsWithoutInventingRates() {
         var service = new ExchangeRateService(List.of(() -> {
             throw new IllegalStateException("provider down");
@@ -192,6 +209,18 @@ class ExchangeRateServiceTest {
         };
         var service = new ExchangeRateService(List.of(invalid), fixedClock(NOW));
         assertThat(service.usdToBrlContext().disponibilidade()).isEqualTo(DisponibilidadeMonetaria.UNAVAILABLE);
+    }
+
+    @Test
+    void ignoresIndicatorWhenProviderSourceIsNull() {
+        MarketIndicatorAdapter source = new MarketIndicatorAdapter() {
+            @Override public List<IndicadorMercadoResponse> buscarIndicadores() {
+                return List.of(indicator(new BigDecimal("5"), REFERENCE, DisponibilidadeInsight.AVAILABLE));
+            }
+            @Override public String fonte() { return null; }
+        };
+        assertThat(new ExchangeRateService(List.of(source), fixedClock(NOW)).usdToBrlContext().disponibilidade())
+                .isEqualTo(DisponibilidadeMonetaria.UNAVAILABLE);
     }
 
     private static IndicadorMercadoResponse indicator(BigDecimal value, OffsetDateTime reference,

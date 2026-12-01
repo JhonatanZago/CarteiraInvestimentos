@@ -1,5 +1,11 @@
 # 📈 CarteiraInvestimentos
 
+## Validação JaCoCo — Etapa 09
+
+Última suíte backend global: 358 testes, 0 falhas, 0 erros e 1 ignorado. JaCoCo registrou Instructions 95,364%, Branches 87,228% (922/1.057) e Lines 95,5692%. O quality gate de Branches está configurado em 0,87 e foi aprovado por `jacocoTestCoverageVerification`.
+
+Relatórios oficiais: `.ci-local-reports/etapa-09/approved-final/`.
+
 Aplicação web para **gerenciamento de carteiras de investimentos**, desenvolvida com **Java 21 + Spring Boot** no backend e **Angular** no frontend.
 
 O projeto permite cadastrar e acompanhar **carteiras, ativos, corretoras, compras e vendas**, além de integrar informações provenientes de APIs externas para enriquecer os dados financeiros e cadastrais utilizados pelo sistema.

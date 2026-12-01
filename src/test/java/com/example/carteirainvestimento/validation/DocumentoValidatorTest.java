@@ -3,6 +3,8 @@ package com.example.carteirainvestimento.validation;
 import com.example.carteirainvestimento.config.IntegrationProperties;
 import com.example.carteirainvestimento.exception.BusinessRuleException;
 import com.example.carteirainvestimento.integration.adapter.BrasilApiAdapter;
+import com.example.carteirainvestimento.enums.CountryCode;
+import com.example.carteirainvestimento.enums.Mercado;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
@@ -39,5 +41,19 @@ class DocumentoValidatorTest {
         assertThat(CnpjValidator.isValid("11111111111111")).isFalse();
         assertThat(CnpjValidator.isValid(null)).isFalse();
         assertThat(CnpjValidator.isValid("abcdefghijklmn")).isFalse();
+    }
+
+    @Test
+    void mapsBothSupportedCountryCodesToMarketsAndAlternates() {
+        assertThat(CountryCode.BR.mercado()).isEqualTo(Mercado.BRASIL);
+        assertThat(CountryCode.BR.outro()).isEqualTo(CountryCode.US);
+        assertThat(CountryCode.US.mercado()).isEqualTo(Mercado.EUA);
+        assertThat(CountryCode.US.outro()).isEqualTo(CountryCode.BR);
+    }
+
+    @Test
+    void rejectsNullDocumentBeforeNormalization() {
+        assertThatThrownBy(() -> DocumentoNormalizer.cnpj(null))
+                .isInstanceOf(BusinessRuleException.class);
     }
 }

@@ -51,4 +51,13 @@ describe('ThemeService', () => {
     TestBed.resetTestingModule();
     expect(createService(true).theme()).toBe('light');
   });
+
+  it('uses a safe light theme during server rendering without touching browser storage', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const service = TestBed.inject(ThemeService);
+    service.toggleTheme();
+    expect(service.theme()).toBe('dark');
+    expect(localStorage.getItem('carteira-investimento-theme')).toBeNull();
+  });
 });

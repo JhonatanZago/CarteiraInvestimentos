@@ -210,4 +210,39 @@ class BrapiIncomeAdapterTest {
         assertThat(adapter.buscarDividendos(List.of("AAPL"))).containsKey("AAPL");
         server.verify();
     }
+
+    @Test
+    void toleratesNullLegacyAndV2BodiesWithoutInventingEvents() {
+        RestClient.Builder builder = builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        var adapter = new BrapiIncomeAdapter(properties("token"), builder);
+        server.expect(requestTo("https://brapi.test/api/quote/NULL_BODY?dividends=true"))
+                .andRespond(withSuccess("", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/dividends?symbols=NULL_BODY"))
+                .andRespond(withSuccess("", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://brapi.test/api/quote/NULL_BODY?dividends=true"))
+                .andRespond(withSuccess("", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/dividends?symbols=NULL_BODY"))
+                .andRespond(withSuccess("", MediaType.APPLICATION_JSON));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> adapter.buscarDividendos("NULL_BODY"))
+                .isInstanceOf(IllegalStateException.class);
+        server.verify();
+    }
+
+    @Test
+    void ignoresV2EventWithoutSymbolInsteadOfAssigningAnotherTicker() {
+        RestClient.Builder builder = builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        var adapter = new BrapiIncomeAdapter(properties("token"), builder);
+        server.expect(requestTo("https://brapi.test/api/quote/NO_SYMBOL?dividends=true"))
+                .andRespond(withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://brapi.test/api/v2/stocks/dividends?symbols=NO_SYMBOL"))
+                .andRespond(withSuccess("{\"results\":[{\"data\":{\"cashDividends\":[{\"rate\":1,\"paymentDate\":\"2026-09-01T00:00:00Z\"}]}}]}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("https://brapi.test/api/quote/NO_SYMBOL?dividends=true"))
+                .andRespond(withSuccess("{\"results\":[]}", MediaType.APPLICATION_JSON));
+
+        assertThat(adapter.buscarDividendos("NO_SYMBOL")).isEmpty();
+        server.verify();
+    }
 }

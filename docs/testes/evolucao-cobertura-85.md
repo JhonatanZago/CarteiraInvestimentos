@@ -1,8 +1,20 @@
 # Evolução da cobertura JaCoCo
 
+## Etapa 09 — cobertura global aprovada
+
+Execução global serial aprovada em 01/12/2026, sem alteração do denominador:
+
+| Métrica | Cobertas | Total | Percentual |
+|---|---:|---:|---:|
+| Instructions | 11.252 | 11.799 | 95,364% |
+| Branches | 922 | 1.057 | 87,228% |
+| Lines | 1.553 | 1.625 | 95,5692% |
+
+Resultado: 358 testes, 0 falhas, 0 erros e 1 ignorado. `jacocoTestCoverageVerification` passou com Branch mínimo `0.87`. HTML, XML e CSV estão em `.ci-local-reports/etapa-09/approved-final/`.
+
 ## Status
 
-Em andamento. A meta obrigatória de Instructions, Branches e Lines ainda não foi encerrada como concluída; o quality gate permanece inalterado até que Branches ultrapasse 85%.
+Concluído na Etapa 09. A suíte global atingiu 87,228% de Branches e o quality gate mínimo 0,87 foi aprovado.
 
 ## Ciclos medidos
 

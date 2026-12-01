@@ -227,6 +227,34 @@ class DashboardCarteiraServiceTest {
     }
 
     @Test
+    void keepsZeroQuantityPositionWhenFinancialHistoryIsEmpty() {
+        when(carteiras.existsById(1L)).thenReturn(true);
+        AtivoCarteira position = posicao("0", "20", "25", OffsetDateTime.now(ZoneOffset.UTC), Moeda.BRL);
+        position.getAcao().setId(30L);
+        var movimentacoes = org.mockito.Mockito.mock(MovimentacaoFinanceiraRepository.class);
+        when(ativos.findByCarteiraId(1L)).thenReturn(List.of(position));
+        when(movimentacoes.findByCarteiraIdAndAcaoIdOrderByDataOperacaoAscIdAsc(1L, 30L))
+                .thenReturn(List.of());
+        service = new DashboardCarteiraService(carteiras, ativos, null, movimentacoes);
+
+        assertThat(service.calcular(1L).composicao()).hasSize(1);
+    }
+
+    @Test
+    void handlesSaleBeforePurchaseWithoutNegativeOpenPosition() {
+        when(carteiras.existsById(1L)).thenReturn(true);
+        AtivoCarteira position = posicao("0", "20", "25", OffsetDateTime.now(ZoneOffset.UTC), Moeda.BRL);
+        position.getAcao().setId(31L);
+        var movimentacoes = org.mockito.Mockito.mock(MovimentacaoFinanceiraRepository.class);
+        when(ativos.findByCarteiraId(1L)).thenReturn(List.of(position));
+        when(movimentacoes.findByCarteiraIdAndAcaoIdOrderByDataOperacaoAscIdAsc(1L, 31L))
+                .thenReturn(List.of(movimento(TipoMovimentacao.VENDA, "1", "20")));
+        service = new DashboardCarteiraService(carteiras, ativos, null, movimentacoes);
+
+        assertThat(service.calcular(1L).composicao()).isEmpty();
+    }
+
+    @Test
     void reportsEstimatedConversionAndUnsupportedForeignCurrencyAsUnavailable() {
         when(carteiras.existsById(1L)).thenReturn(true);
         when(exchangeRates.usdToBrlContext()).thenReturn(ContextoMonetario.available(
@@ -239,6 +267,12 @@ class DashboardCarteiraServiceTest {
         var result = service.analisarMoedas(1L);
         assertThat(result.mensagemCambio()).isEqualTo("Conversao cambial indisponivel");
         assertThat(result.exposicoes()).hasSize(2);
+    }
+
+    @Test
+    void treatsPositionWithoutAssetAsNotEstimated() {
+        AtivoCarteira position = new AtivoCarteira();
+        assertThat(position.isConversaoEstimada()).isFalse();
     }
 
     @Test

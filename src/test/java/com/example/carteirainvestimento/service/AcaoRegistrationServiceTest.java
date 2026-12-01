@@ -59,6 +59,15 @@ class AcaoRegistrationServiceTest {
     }
 
     @Test
+    void rejectsMissingCountryAndBlankTickerBeforeCallingProvider() {
+        assertThatThrownBy(() -> service().registrar(new AcaoCreateRequest("PETR4", Mercado.BRASIL, null)))
+                .isInstanceOf(BusinessRuleException.class);
+        assertThatThrownBy(() -> service().registrar(new AcaoCreateRequest("   ", Mercado.BRASIL, "BR")))
+                .isInstanceOf(BusinessRuleException.class);
+        verifyNoInteractions(cotacoes, acoes);
+    }
+
+    @Test
     void rejectsAaplSelectedAsBrazil() {
         when(acoes.existsByTicker("AAPL")).thenReturn(false);
         when(cotacoes.buscarCotacao("AAPL", Mercado.BRASIL)).thenReturn(quote("AAPL", Mercado.EUA, Moeda.USD, "US", "NASDAQ"));
@@ -391,6 +400,38 @@ class AcaoRegistrationServiceTest {
         assertThat(result.erros().get(0)).contains("AAPL");
         assertThat(result.detalhes()).hasSize(2);
         verify(acoes).save(valid);
+    }
+
+    @Test
+    void reportsChangedMarketMetadataDuringBatchRevalidation() {
+        Acao existing = new Acao();
+        existing.setId(56L); existing.setTicker("PETR4"); existing.setMercado(Mercado.BRASIL);
+        existing.setMoeda(Moeda.BRL); existing.setLogoUrl("/assets/old.svg");
+        when(acoes.findAll()).thenReturn(java.util.List.of(existing));
+        when(acoes.findById(56L)).thenReturn(java.util.Optional.of(existing));
+        when(cotacoes.buscarCotacao("PETR4", Mercado.BRASIL)).thenReturn(quote("PETR4", Mercado.EUA, Moeda.USD, "US", "NASDAQ"));
+        when(acoes.save(any(Acao.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = service().revalidarTodos();
+
+        assertThat(result.atualizados()).isEqualTo(1);
+        assertThat(result.detalhes().getFirst().alterado()).isTrue();
+    }
+
+    @Test
+    void doesNotCountLogoWhenBatchRevalidationReturnsOne() {
+        Acao existing = new Acao();
+        existing.setId(57L); existing.setTicker("PETR4"); existing.setMercado(Mercado.BRASIL);
+        existing.setMoeda(Moeda.BRL);
+        when(acoes.findAll()).thenReturn(java.util.List.of(existing));
+        when(acoes.findById(57L)).thenReturn(java.util.Optional.of(existing));
+        when(cotacoes.buscarCotacao("PETR4", Mercado.BRASIL)).thenReturn(new CotacaoConsulta(
+                "PETR4", "Petrobras", Mercado.BRASIL, Moeda.BRL, BigDecimal.TEN,
+                OffsetDateTime.now(), "https://cdn.example/petr4.svg", FonteCotacao.BRAPI,
+                "BR", "B3", "BVMF"));
+        when(acoes.save(any(Acao.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        assertThat(service().revalidarTodos().semLogo()).isZero();
     }
 
     @Test
