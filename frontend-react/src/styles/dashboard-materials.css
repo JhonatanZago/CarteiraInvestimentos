@@ -1,0 +1,164 @@
+:root[data-theme="dark"] .wealth-shell:has(.dashboard-page)::after {
+  inset: auto 0 0;
+  height: clamp(170px, 35vh, 420px);
+  border: 0;
+  border-radius: 0;
+  background: url("./dashboard-waves.svg") center bottom / 100% 100% no-repeat;
+  box-shadow: none;
+  transform: none;
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .dashboard-page {
+  & .wealth-reflective-card {
+    --metric-edge: color-mix(in srgb, var(--theme-border) 65%, var(--theme-accent));
+    --metric-surface: color-mix(in srgb, var(--theme-bg) 48%, var(--theme-surface));
+    container-type: inline-size;
+    min-width: 0;
+    align-items: flex-start;
+    padding: 14px 18px 18px;
+    gap: 13px;
+    background:
+      radial-gradient(ellipse at top left, var(--theme-reflection), transparent 56%),
+      linear-gradient(to bottom, var(--theme-reflection), transparent 18%, transparent 80%, var(--theme-glow) 160%),
+      linear-gradient(165deg, var(--theme-surface), var(--metric-surface) 65%, var(--theme-surface));
+    border-color: var(--metric-edge) var(--theme-border) var(--theme-border) var(--metric-edge);
+    box-shadow: inset 0 1px 1px var(--theme-reflection), 0 7px 18px var(--theme-shadow);
+  }
+
+  & .metric-primary {
+    /* The earlier refinement rule marks the primary background and border important. */
+    padding-inline: 20px;
+    gap: 17px;
+    border: 3px solid transparent !important;
+    background:
+      url("./patrimonio-reflection.svg") center / 100% 100% no-repeat padding-box,
+      conic-gradient(from 0deg, #50658c, #edfbff 17%, #9495cd 25%, #253d79 32%, #3588ff 47%, #addeff 54%, #b19ec8 65%, #fdeaff 69%, #8682db 76%, #beefff 80%, #4371da 85%, #50658c) border-box !important;
+    box-shadow: inset 0 0 4px #91a9df, 0 0 5px var(--theme-primary), 0 0 16px var(--theme-glow);
+  }
+
+  & .metric-primary::after {
+    content: none;
+  }
+
+  & .metric-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    color: color-mix(in srgb, var(--theme-chart-line) 66%, white);
+    background: linear-gradient(140deg, color-mix(in srgb, var(--theme-primary) 34%, var(--theme-surface)), var(--theme-surface-elevated));
+    box-shadow: inset 0 1px 1px var(--theme-reflection);
+  }
+
+  & .metric-icon svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 1.8px;
+  }
+
+  & .metric-primary .metric-icon {
+    width: 54px;
+    height: 54px;
+    background: linear-gradient(140deg, var(--theme-glow), transparent 50%, var(--theme-reflection)), color-mix(in srgb, var(--theme-primary) 27%, var(--theme-surface));
+  }
+
+  & .metric-copy {
+    min-width: 0;
+    z-index: 1;
+    padding-top: 4px;
+    overflow-wrap: anywhere;
+  }
+
+  & .metric-copy small {
+    font-size: 14px;
+    line-height: 1.2;
+    color: color-mix(in srgb, var(--theme-text-secondary) 60%, var(--theme-text));
+  }
+
+  & .metric-copy strong {
+    margin: 9px 0 6px;
+    font-size: clamp(18px, 8.8cqi, 23px);
+    line-height: 1.16;
+    font-weight: 700;
+    white-space: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & .metric-primary .metric-copy { padding-top: 1px; }
+  & .metric-primary small { font-size: 16px; }
+  & .metric-primary strong { margin: 3px 0 8px; font-size: clamp(23px, 8.6cqi, 32px); }
+  & .metric-copy strong[data-direction="positive"] { color: var(--theme-positive); }
+  & .metric-copy strong[data-direction="negative"] { color: var(--theme-negative); }
+  & .metric-copy em { font-size: 14px; line-height: 1.3; font-weight: 600; }
+  & .wealth-metric:not(.metric-primary) .metric-direction { display: none; }
+  & .wealth-metric:not(.metric-primary):has(.sparkline.blue) em {
+    color: var(--theme-text-secondary) !important;
+    font-weight: 400;
+  }
+
+  & .sparkline {
+    position: absolute;
+    right: 15px;
+    bottom: 12px;
+    width: 37%;
+    max-width: 116px;
+    height: 38px;
+    color: color-mix(in srgb, var(--theme-primary) 66%, var(--theme-chart-line));
+    pointer-events: none;
+  }
+
+  & .sparkline.violet { color: var(--theme-accent); }
+  & .sparkline.green { color: var(--theme-positive); }
+  & .sparkline path:last-child { stroke: currentColor; }
+  & .sparkline-area { display: inline; }
+  & .metric-primary .sparkline { display: none; }
+}
+
+@media (min-width: 1201px) {
+  :root[data-theme="dark"] .dashboard-page .metric-primary {
+    margin-top: -2px;
+  }
+
+  :root[data-theme="dark"] .dashboard-page .wealth-reflective-card:not(.metric-primary) {
+    margin-top: 2px;
+    min-height: 124px;
+  }
+}
+
+@container (max-width: 210px) {
+  :root[data-theme="dark"] .dashboard-page .metric-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  :root[data-theme="dark"] .dashboard-page .sparkline {
+    width: 24%;
+    height: 19px;
+    bottom: 5px;
+  }
+}
+
+/* The primary card is metallic through light, not a saturated purple strip. */
+:root[data-theme="dark"] .dashboard-page .metric-primary {
+  border: 1px solid rgba(205,225,255,.78) !important;
+  background:
+    url("./patrimonio-reflection.svg") center / 100% 100% no-repeat,
+    radial-gradient(ellipse 72% 120% at 8% 8%,rgba(145,171,255,.28),transparent 46%),
+    radial-gradient(ellipse 56% 110% at 91% 100%,rgba(155,124,245,.58),transparent 52%),
+    linear-gradient(128deg,#243b70 0%,#101b35 44%,#162e5a 70%,#0e1a31 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(240,248,255,.82), inset 0 -18px 30px rgba(5,10,25,.34), 0 10px 26px rgba(25,66,160,.34), 0 0 18px rgba(79,107,255,.24);
+}
+:root[data-theme="dark"] .dashboard-page .metric-primary::before {
+  opacity: .3 !important;
+  background: linear-gradient(132deg,rgba(255,255,255,.26),transparent 28%,rgba(145,171,255,.18) 54%,transparent 74%);
+}
+:root[data-theme="dark"] .dashboard-page .metric-primary::after { content: none !important; }
+:root[data-theme="dark"] .dashboard-page .wealth-reflective-card:not(.metric-primary) {
+  background: linear-gradient(150deg,rgba(32,46,73,.9),rgba(17,24,39,.96));
+  border-color: rgba(59,80,120,.92);
+  box-shadow: inset 0 1px 0 rgba(145,171,255,.16), 0 12px 28px rgba(0,0,0,.3);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="dark"] .dashboard-page .metric-primary::before { opacity: .22 !important; }
+}

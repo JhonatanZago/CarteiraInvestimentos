@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1672 330" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="crest" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#334fc2"/>
+      <stop offset=".08" stop-color="#192342"/>
+      <stop offset=".15" stop-color="#648eff"/>
+      <stop offset=".28" stop-color="#18254c"/>
+      <stop offset=".39" stop-color="#22bafa"/>
+      <stop offset=".49" stop-color="#24418b"/>
+      <stop offset=".67" stop-color="#17223d"/>
+      <stop offset=".83" stop-color="#286cc4"/>
+      <stop offset=".91" stop-color="#7cb1ff"/>
+      <stop offset="1" stop-color="#1d315e"/>
+    </linearGradient>
+    <linearGradient id="silk" x1="0" y1="0" x2=".12" y2="1">
+      <stop stop-color="#24396e" stop-opacity=".2"/>
+      <stop offset=".55" stop-color="#0b1733" stop-opacity=".24"/>
+      <stop offset=".86" stop-color="#27356b" stop-opacity=".31"/>
+      <stop offset="1" stop-color="#203363" stop-opacity=".1"/>
+    </linearGradient>
+    <linearGradient id="violet">
+      <stop stop-color="#8290ff"/>
+      <stop offset=".07" stop-color="#465ab7"/>
+      <stop offset=".14" stop-color="#ab79ff"/>
+      <stop offset=".22" stop-color="#533596"/>
+      <stop offset=".49" stop-color="#18294d"/>
+      <stop offset="1" stop-color="#3059c0"/>
+    </linearGradient>
+    <filter id="bloom" x="-.15" y="-.4" width="1.3" height="1.8">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <path id="upper" d="M-16 16C63 -1 129 44 194 104S317 175 403 190S538 232 607 263S720 283 776 254S926 235 1041 261S1250 296 1359 273S1523 203 1690 211"/>
+    <path id="lower" d="M-16 132C67 126 143 166 207 203S306 249 389 260S506 273 579 299S673 329 735 302S822 278 931 313S1245 364 1389 332S1542 263 1690 270"/>
+    <clipPath id="band">
+      <path d="M-16 16C63 -1 129 44 194 104S317 175 403 190S538 232 607 263S720 283 776 254S926 235 1041 261S1250 296 1359 273S1523 203 1690 211V270C1542 263 1533 300 1389 332S1040 348 931 313S797 275 735 302S652 325 579 299S472 271 389 260S271 240 207 203S67 126 -16 132Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#band)">
+    <rect width="1672" height="330" fill="url(#silk)"/>
+    <g fill="none" filter="url(#bloom)">
+      <use href="#upper" stroke="url(#crest)" stroke-width="16" opacity=".65"/>
+      <use href="#lower" stroke="url(#violet)" stroke-width="15" opacity=".72"/>
+    </g>
+    <path d="M-16 116C94 127 143 171 207 203S285 269 390 237Q284 281 207 205C143 168 67 126 -16 134Z" fill="url(#violet)" opacity=".72"/>
+  </g>
+  <g fill="none">
+    <use href="#upper" stroke="url(#crest)" opacity=".75"/>
+    <use href="#lower" stroke="url(#crest)" stroke-width="12" filter="url(#bloom)" opacity=".62"/>
+    <use href="#lower" stroke="url(#crest)" stroke-width="1.5"/>
+  </g>
+</svg>

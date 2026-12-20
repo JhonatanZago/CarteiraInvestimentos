@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { describe, expect, it, vi } from 'vitest';
-import { of, throwError } from 'rxjs';
+import { signal } from '@angular/core';
+import { AuthService } from '../core/auth/auth.service';
+import { of, Subject, throwError } from 'rxjs';
 import { CarteirasApiService, DashboardApiService, InsightsApiService } from '../core/api/api.services';
 import { InsightsDashboardPage } from './insights-dashboard.page';
 
 const dashboard = { carteiraId: 7, valorInvestido: 100, valorAtual: 125, resultado: 25, rentabilidadePercentual: 25, ultimaAtualizacao: '2026-08-26T12:00:00Z', quantidadeAtivos: 1, composicao: [{ posicaoId: 1, acaoId: 2, mercado: 'BRASIL' as const, classificacaoAlocacao: 'ACOES_BRASIL' as const, ticker: 'ABCD3', nomeEmpresa: 'Empresa', quantidade: 1, precoMedio: 100, cotacaoAtual: 125, dataHoraCotacao: '2026-08-26T12:00:00Z', valorInvestido: 100, valorAtual: 125, resultado: 25, rentabilidadePercentual: 25, moeda: 'BRL' }] };
-const portfolios = { list: () => of({ content: [{ id: 7, nome: 'Principal', dataCriacao: '2026-08-01' }] }) };
+const portfolios = { list: () => of({ content: [{ id: 7, nome: 'Principal', dataCriacao: '2026-08-01' }] }), listSales: () => of([]) };
 
 describe('InsightsDashboardPage', () => {
   const configure = async (dashboardApi: object, insightsApi: object) => {
@@ -14,6 +16,7 @@ describe('InsightsDashboardPage', () => {
       imports: [InsightsDashboardPage],
       providers: [
         provideRouter([]),
+        { provide: AuthService, useValue: { user: signal({ nome: 'Ana Teste' }) } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => '7' } } } },
         { provide: CarteirasApiService, useValue: portfolios },
         { provide: DashboardApiService, useValue: dashboardApi },
@@ -31,6 +34,7 @@ describe('InsightsDashboardPage', () => {
       { indicators: () => throwError(() => new Error('unavailable')), evolution: () => of([]), income: () => throwError(() => new Error('unavailable')) },
     );
     expect(fixture.nativeElement.textContent).toContain('R$ 125,00');
+    expect(fixture.nativeElement.textContent).toContain('Olá, Ana');
     expect(fixture.nativeElement.textContent).toContain('Alguns dados complementares estão indisponíveis');
     expect(fixture.nativeElement.textContent).toContain('Posições consolidadas');
   });
@@ -86,6 +90,32 @@ describe('InsightsDashboardPage', () => {
     expect(fixture.componentInstance.allocation().reduce((sum, item) => sum + item.percentage, 0)).toBeCloseTo(100, 8);
     fixture.componentInstance.dashboard.set({ ...dashboard, composicao: [{ ...dashboard.composicao[0], valorAtual: 0, valorAtualConvertidoBase: 0 }] });
     expect(fixture.componentInstance.allocation()).toEqual([]);
+  });
+
+  it('groups supported classes only when their values can be compared in BRL', async () => {
+    const fixture = await configure({ getPortfolio: () => of(dashboard) }, { indicators: () => of([]), evolution: () => of([]), income: () => of(null) });
+    const page = fixture.componentInstance;
+    page.dashboard.set({ ...dashboard, composicao: [dashboard.composicao[0], { ...dashboard.composicao[0], acaoId: 3, posicaoId: 3, mercado: 'EUA', classificacaoAlocacao: 'ACOES_EXTERIOR', moeda: 'USD', valorAtual: 20, valorAtualConvertidoBase: 100 }] } as any);
+    fixture.detectChanges();
+    expect(page.classAllocation().map(item => item.label)).toEqual(['Ações Brasil', 'Ações exterior']);
+    expect(page.classAllocationTotal()).toBe(225);
+    expect(page.classAllocation().reduce((sum, item) => sum + item.percentage, 0)).toBeCloseTo(100);
+    expect(fixture.nativeElement.textContent).toContain('Ações exterior');
+    const legend = fixture.nativeElement.querySelector('.class-allocation-row') as HTMLButtonElement;
+    legend.dispatchEvent(new MouseEvent('mouseenter')); fixture.detectChanges();
+    expect(page.activeClass()).toBe('Ações Brasil');
+    expect(page.classDonutBackground()).toContain('color-mix');
+    legend.dispatchEvent(new MouseEvent('mouseleave')); fixture.detectChanges();
+    expect(page.activeClass()).toBeNull();
+    const target = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) };
+    page.selectAllocationPoint({ currentTarget: target, clientX: 50, clientY: 5 } as any);
+    expect(page.classTooltip()).toContain('Ações Brasil');
+    page.selectAllocationPoint({ currentTarget: target, clientX: 50, clientY: 50 } as any);
+    expect(page.activeClass()).toBeNull();
+    page.dashboard.set({ ...dashboard, composicao: [{ ...dashboard.composicao[0], moeda: 'USD', valorAtualConvertidoBase: null }] } as any);
+    fixture.detectChanges();
+    expect(page.classAllocation()).toEqual([]);
+    expect(fixture.nativeElement.textContent).toContain('Composição por classe indisponível');
   });
 
   it('uses theme-compatible chart classes in light and dark themes', async () => {
@@ -168,7 +198,7 @@ describe('InsightsDashboardPage', () => {
     expect(fixture.nativeElement.textContent).toContain('Desempenho dos ativos');
     expect(fixture.nativeElement.querySelector('.investor-central')).toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('Indicadores de mercado');
-    expect(fixture.nativeElement.textContent).not.toContain('Proventos');
+    expect(fixture.nativeElement.textContent).toContain('Proventos');
   });
 
   it('does not render the removed income panel', async () => {
@@ -178,6 +208,35 @@ describe('InsightsDashboardPage', () => {
     );
     expect(fixture.nativeElement.textContent).not.toContain('Recebido confirmado');
     expect(fixture.nativeElement.textContent).not.toContain('Estimado em 12 meses');
+    expect(fixture.nativeElement.textContent).toContain('Proventos · últimos 12 meses');
+  });
+
+  it('renders recent sales in date order and reports unavailable sales', async () => {
+    const sales = vi.spyOn(portfolios, 'listSales').mockReturnValue(of([
+      { id: 1, dataVenda: '2026-01-01', ticker: 'ABCD3', nomeEmpresa: 'Empresa', quantidade: 1, precoVenda: 10, valorBruto: 10, resultadoRealizado: -2, moeda: 'BRL' },
+      { id: 2, dataVenda: '2026-02-01', ticker: 'EFGH4', nomeEmpresa: 'Outra', quantidade: 2, precoVenda: 20, valorBruto: 40, resultadoRealizado: 5, moeda: 'BRL' },
+    ] as any));
+    const fixture = await configure({ getPortfolio: () => of(dashboard) }, { indicators: () => of([]), evolution: () => of([]), income: () => of(null) });
+    expect(fixture.componentInstance.recentSales().map(item => item.id)).toEqual([2, 1]);
+    expect(fixture.nativeElement.querySelector('.recent-operations tbody').textContent).toContain('EFGH4');
+    sales.mockReturnValue(throwError(() => new Error('offline')));
+    fixture.componentInstance.refresh(); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Não foi possível carregar as vendas.');
+    expect(fixture.componentInstance.sales()).toEqual([]);
+    sales.mockRestore();
+  });
+
+  it('keeps sales of the selected portfolio when an older request finishes', async () => {
+    const oldSales = new Subject<any>();
+    const sales = vi.spyOn(portfolios, 'listSales').mockReturnValueOnce(oldSales).mockReturnValue(of([]));
+    const fixture = await configure({ getPortfolio: () => of(dashboard) }, { indicators: () => of([]), evolution: () => of([]), income: () => of(null) });
+    expect(fixture.componentInstance.salesLoading()).toBe(true);
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture.componentInstance.changePortfolio(8);
+    oldSales.next([{ id: 1, dataVenda: '2026-01-01' }]); oldSales.complete();
+    expect(fixture.componentInstance.sales()).toEqual([]);
+    expect(fixture.componentInstance.salesLoading()).toBe(false);
+    sales.mockRestore();
   });
 
   it('formats indicators and distinguishes available, stale and invalid quotes', async () => {
@@ -290,6 +349,8 @@ describe('InsightsDashboardPage', () => {
       { referenciaEm: '2026-02-01T00:00:00Z', valorInvestido: 100, valorAtual: 120, disponibilidade: 'AVAILABLE' },
     ]);
     const initialId = page.selectedId();
+    page.changePortfolio(0);
+    expect(page.selectedId()).toBe(initialId);
     page.changePortfolio(initialId);
     expect(page.selectedId()).toBe(initialId);
     page.selectHeroPoint({ currentTarget: { getBoundingClientRect: () => ({ left: 0, width: 0 }) }, clientX: 10 } as any);
@@ -302,5 +363,151 @@ describe('InsightsDashboardPage', () => {
     expect(page.heroTooltip()?.hasVariation).toBe(false);
     page.hoveredHeroPoint.set(null);
     expect(page.heroTooltipLeft()).toBe(50);
+  });
+
+  it('renders losses, currency warnings and interactive chart controls', async () => {
+    const fixture = await configure({ getPortfolio: () => of(dashboard) }, { indicators: () => of([]), evolution: () => of([]), income: () => of(null) });
+    const page = fixture.componentInstance;
+    page.dashboard.set({ ...dashboard, resultado: -10, rentabilidadePercentual: -10, ultimaAtualizacao: '', composicao: [{ ...dashboard.composicao[0], resultado: -10, rentabilidadePercentual: -10, moeda: 'USD' }] } as any);
+    page.currencyAnalysis.set({ exposicoes: [{ moeda: 'EUR', nome: 'Euro', valorOriginal: 50, percentual: null }], resultadosPorMoeda: [{ moeda: 'USD', resultado: -10 }], mensagemCambio: 'Câmbio indisponível' } as any);
+    page.evolution.set([
+      { referenciaEm: '2026-01-01T00:00:00Z', valorInvestido: 100, valorAtual: 110, disponibilidade: 'AVAILABLE' },
+      { referenciaEm: '2026-02-01T00:00:00Z', valorInvestido: 100, valorAtual: 90, disponibilidade: 'AVAILABLE' },
+    ]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.hero-result.negative')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Câmbio indisponível');
+    expect(fixture.nativeElement.textContent).toContain('Euro');
+    const hero = fixture.nativeElement.querySelector('.hero-chart') as SVGElement;
+    hero.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 10 }));
+    fixture.detectChanges(); expect(page.hoveredHeroPoint()).not.toBeNull();
+    hero.dispatchEvent(new PointerEvent('pointerleave')); fixture.detectChanges(); expect(page.hoveredHeroPoint()).toBeNull();
+    const marker = fixture.nativeElement.querySelector('.chart-marker') as SVGElement;
+    marker.dispatchEvent(new MouseEvent('mouseenter')); fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.chart-tooltip')).not.toBeNull();
+    marker.dispatchEvent(new MouseEvent('mouseleave')); fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.chart-tooltip')).toBeNull();
+    const chart = fixture.nativeElement.querySelector('.evolution-chart') as SVGElement;
+    vi.spyOn(chart, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 640 } as DOMRect);
+    chart.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 620 })); fixture.detectChanges();
+    expect(page.hoveredPoint()?.date).toBe('2026-02-01T00:00:00Z');
+    expect(fixture.nativeElement.querySelector('.chart-reference')).not.toBeNull();
+    chart.dispatchEvent(new PointerEvent('pointerleave')); fixture.detectChanges(); expect(page.hoveredPoint()).toBeNull();
+    const expand = fixture.nativeElement.querySelector('.chart-expand') as HTMLButtonElement;
+    expand.click(); fixture.detectChanges(); expect(expand.getAttribute('aria-expanded')).toBe('true');
+    expand.click(); fixture.detectChanges(); expect(expand.getAttribute('aria-expanded')).toBe('false');
+    const periodButton = fixture.nativeElement.querySelector('.period-selector button') as HTMLButtonElement;
+    periodButton.click(); fixture.detectChanges(); expect(page.period()).toBe('1M');
+    const heroButton = fixture.nativeElement.querySelector('.hero-period-selector button') as HTMLButtonElement;
+    heroButton.click(); fixture.detectChanges(); expect(page.heroPeriod()).toBe('1M');
+    page.heroPeriod.set('TUDO'); page.period.set('TUDO');
+    page.loading.set(true); fixture.detectChanges(); expect(fixture.nativeElement.textContent).toContain('Atualizando dados');
+    page.loading.set(false);
+    page.dashboard.set({ ...dashboard, resultado: null, rentabilidadePercentual: null, ultimaAtualizacao: null, composicao: [{ ...dashboard.composicao[0], moeda: '', resultado: null, rentabilidadePercentual: null }] } as any);
+    page.currencyAnalysis.set(null); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Data não informada');
+    expect(fixture.nativeElement.textContent).toContain('Nenhuma moeda na carteira');
+    expect(fixture.nativeElement.textContent).toContain('Nenhum resultado disponível');
+    const heroMarker = fixture.nativeElement.querySelector('.hero-marker[tabindex]') as SVGElement;
+    heroMarker.dispatchEvent(new FocusEvent('focus')); fixture.detectChanges(); expect(page.hoveredHeroPoint()).not.toBeNull();
+    heroMarker.dispatchEvent(new FocusEvent('blur')); fixture.detectChanges(); expect(page.hoveredHeroPoint()).toBeNull();
+    page.dashboard.set(null); page.loading.set(true); fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.skeleton-grid')).not.toBeNull();
+    page.loading.set(false); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Selecione uma carteira');
+  });
+
+  it('ignores a stale dashboard response after switching portfolios', async () => {
+    const first = new Subject<any>();
+    const second = new Subject<any>();
+    const getPortfolio = vi.fn((id: number) => id === 7 ? first : second);
+    const fixture = await configure({ getPortfolio }, { indicators: () => of([]), evolution: () => of([]), income: () => of(null) });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const page = fixture.componentInstance;
+    page.changePortfolio(8);
+    first.next({ ...dashboard, carteiraId: 7 }); first.complete();
+    expect(page.dashboard()).toBeNull();
+    second.next({ ...dashboard, carteiraId: 8 }); second.complete();
+    expect(page.dashboard()?.carteiraId).toBe(8);
+    expect(page.loading()).toBe(false);
+  });
+
+  it('keeps current supplementary data when an earlier request fails', async () => {
+    const evolution = new Subject<any>();
+    const indicators = new Subject<any>();
+    const income = new Subject<any>();
+    const fixture = await configure({ getPortfolio: () => of(dashboard) }, {
+      evolution: vi.fn().mockReturnValueOnce(evolution).mockReturnValue(of([])),
+      indicators: vi.fn().mockReturnValueOnce(indicators).mockReturnValue(of([])),
+      income: vi.fn().mockReturnValueOnce(income).mockReturnValue(of(null)),
+    });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const page = fixture.componentInstance;
+    page.changePortfolio(8);
+    evolution.error(new Error('old request')); indicators.error(new Error('old request')); income.error(new Error('old request'));
+    expect(page.hasSupplementaryFailure()).toBe(false);
+    expect(page.evolution()).toEqual([]);
+  });
+
+  it('ignores stale supplementary responses and reports current failures', async () => {
+    const evolution = new Subject<any>();
+    const indicators = new Subject<any>();
+    const income = new Subject<any>();
+    const failure = () => throwError(() => new Error('unavailable'));
+    const fixture = await configure({ getPortfolio: () => of(dashboard) }, {
+      evolution: vi.fn().mockReturnValueOnce(evolution).mockImplementation(failure),
+      indicators: vi.fn().mockReturnValueOnce(indicators).mockImplementation(failure),
+      income: vi.fn().mockReturnValueOnce(income).mockImplementation(failure),
+    });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const page = fixture.componentInstance;
+    page.changePortfolio(8);
+    evolution.next([{ referenciaEm: '2026-01-01', valorAtual: 10 }]);
+    indicators.next([{ codigo: 'OLD' }]);
+    income.next({ recebidosUltimosDozeMeses: 10 });
+    expect(page.evolution()).toEqual([]);
+    expect(page.indicators()).toEqual([]);
+    expect(page.income()).toBeNull();
+    expect(page.supplementaryFailures()).toEqual({ evolution: true, indicators: true, income: true });
+  });
+
+  it('keeps an open portfolio when the portfolio list and currency analysis fail', async () => {
+    await TestBed.configureTestingModule({ imports: [InsightsDashboardPage], providers: [
+      provideRouter([]),
+      { provide: AuthService, useValue: { user: signal(null) } },
+      { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => '7' } } } },
+      { provide: CarteirasApiService, useValue: { list: () => throwError(() => new Error('offline')), listSales: () => of([]) } },
+      { provide: DashboardApiService, useValue: { getPortfolio: () => of(dashboard) } },
+      { provide: InsightsApiService, useValue: { indicators: () => of([]), evolution: () => of([]), income: () => of(null), currencyAnalysis: () => throwError(() => new Error('offline')) } },
+    ] }).compileComponents();
+    const fixture = TestBed.createComponent(InsightsDashboardPage);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.portfoliosUnavailable()).toBe(true);
+    expect(fixture.componentInstance.dashboard()?.carteiraId).toBe(7);
+    expect(fixture.componentInstance.currencyAnalysis()).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Não foi possível carregar a lista de carteiras');
+  });
+
+  it('loads the chart and income independently of the portfolio summary', async () => {
+    const evolution = new Subject<any>();
+    const income = new Subject<any>();
+    const fixture = await configure({ getPortfolio: () => of(dashboard) }, { indicators: () => of([]), evolution: () => evolution, income: () => income });
+    expect(fixture.nativeElement.querySelector('.chart-skeleton')).not.toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('Carregando…');
+    expect(fixture.componentInstance.dashboard()?.carteiraId).toBe(7);
+    evolution.next([]); evolution.complete();
+    income.next({ recebidosUltimosDozeMeses: 25, proximosProventos: null, disponibilidade: 'AVAILABLE' }); income.complete();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.chart-skeleton')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('R$ 25,00');
+  });
+
+  it('does not show a previous portfolio currency analysis after switching', async () => {
+    const oldAnalysis = new Subject<any>();
+    const fixture = await configure({ getPortfolio: () => of(dashboard) }, { indicators: () => of([]), evolution: () => of([]), income: () => of(null), currencyAnalysis: vi.fn((id: number) => id === 7 ? oldAnalysis : of(null)) });
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture.componentInstance.changePortfolio(8);
+    oldAnalysis.next({ moedaBase: 'USD' }); oldAnalysis.complete();
+    expect(fixture.componentInstance.currencyAnalysis()).toBeNull();
   });
 });

@@ -16,8 +16,8 @@ describe('ThemeService', () => {
     document.documentElement.removeAttribute('data-theme');
   });
 
-  it('uses light when there is no saved or system preference', () => {
-    expect(createService().theme()).toBe('light');
+  it('uses the reference dark theme on the first visit even when the system is light', () => {
+    expect(createService().theme()).toBe('dark');
   });
 
   it('uses the system dark preference on the first visit', () => {
@@ -25,15 +25,16 @@ describe('ThemeService', () => {
   });
 
   it('prioritizes the saved preference over the system preference', () => {
-    localStorage.setItem('carteira-investimento-theme', 'light');
+    localStorage.setItem('carteira-investimento-theme-v2', 'light');
     expect(createService(true).theme()).toBe('light');
   });
 
   it('toggles light to dark, saves it and applies it to html', () => {
+    localStorage.setItem('carteira-investimento-theme-v2', 'light');
     const service = createService();
     service.toggleTheme();
     expect(service.theme()).toBe('dark');
-    expect(localStorage.getItem('carteira-investimento-theme')).toBe('dark');
+    expect(localStorage.getItem('carteira-investimento-theme-v2')).toBe('dark');
     expect(document.documentElement.dataset['theme']).toBe('dark');
   });
 
@@ -41,7 +42,7 @@ describe('ThemeService', () => {
     const service = createService(true);
     service.toggleTheme();
     expect(service.theme()).toBe('light');
-    expect(localStorage.getItem('carteira-investimento-theme')).toBe('light');
+    expect(localStorage.getItem('carteira-investimento-theme-v2')).toBe('light');
     expect(document.documentElement.dataset['theme']).toBe('light');
   });
 
@@ -52,12 +53,17 @@ describe('ThemeService', () => {
     expect(createService(true).theme()).toBe('light');
   });
 
-  it('uses a safe light theme during server rendering without touching browser storage', () => {
+  it('uses the dark theme during server rendering without touching browser storage', () => {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
     const service = TestBed.inject(ThemeService);
     service.toggleTheme();
-    expect(service.theme()).toBe('dark');
-    expect(localStorage.getItem('carteira-investimento-theme')).toBeNull();
+    expect(service.theme()).toBe('light');
+    expect(localStorage.getItem('carteira-investimento-theme-v2')).toBeNull();
+  });
+
+  it('starts with the new reference theme even if the old design saved light', () => {
+    localStorage.setItem('carteira-investimento-theme', 'light');
+    expect(createService().theme()).toBe('dark');
   });
 });

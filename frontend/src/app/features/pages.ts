@@ -25,6 +25,7 @@ import {
 } from '../shared/feedback.component';
 import { AssetLogoComponent } from '../shared/asset-logo.component';
 import { BrokerLogoComponent } from '../shared/broker-logo.component';
+import { formatDate } from '../shared/date-format.util';
 import { formatMoney as money } from '../shared/money.util';
 
 
@@ -76,7 +77,7 @@ type TipoPreco = 'COTACAO_ATUAL' | 'PRECO_INFORMADO';
           </thead>
           <tbody>
             @for (item of items(); track item.id) {
-              <tr>
+              <tr tabindex="0">
                 <td><span class="entity-id-badge" [attr.title]="'Identificador interno: ' + item.id">#{{ item.id }}</span></td>
                 <td><div class="broker-identity"><app-broker-logo [cnpj]="item.cnpj" [name]="item.nomeFantasia || item.razaoSocial" [logoUrl]="item.logoUrl" [size]="44" /><span><strong>{{ item.nomeFantasia || item.razaoSocial }}</strong><small>{{ item.razaoSocial }}</small><small>{{ item.cidade }}{{ item.uf ? '/' + item.uf : '' }}</small></span></div></td>
                 <td>{{ item.cnpj }}</td>
@@ -208,7 +209,7 @@ export class CorretorasPage {
           </thead>
           <tbody>
             @for (item of items(); track item.id) {
-              <tr>
+              <tr tabindex="0">
                 <td><span class="entity-id-badge" [attr.title]="'Identificador interno: ' + item.id">#{{ item.id }}</span></td>
                 <td>
                   <a class="ticker-badge" [routerLink]="['/historico', item.id]"><app-asset-logo [ticker]="item.ticker" [companyName]="item.nomeEmpresa" [logoUrl]="item.logoUrl" [size]="32" />{{ item.ticker.trim().toUpperCase() }}</a>
@@ -366,7 +367,7 @@ export class AcoesPage {
             @if (selectedAcao(); as acao) {
               <section class="asset-quote-card">
                 <div class="asset-quote-identity"><app-asset-logo [ticker]="acao.ticker" [companyName]="acao.nomeEmpresa" [logoUrl]="acao.logoUrl" [size]="40" /><span><small>Ticker</small><strong>{{ acao.ticker.trim().toUpperCase() }}</strong></span></div><div><small>Empresa</small><strong>{{ acao.nomeEmpresa }}</strong></div><div><small>Mercado</small><strong>{{ acao.mercado }}</strong></div>
-            @if (cotacaoDisponivel()) {<div><small>Cotação atual</small><strong>{{ money(acao.cotacaoAtual!, acao.moeda) }}</strong></div><div><small>Atualização</small><strong>{{ acao.dataHoraCotacao || 'data indisponível' }}</strong></div>} @else {<div class="asset-quote-unavailable">Cotação atual indisponível. Não foi possível calcular o valor atual.</div>}
+            @if (cotacaoDisponivel()) {<div><small>Cotação atual</small><strong>{{ money(acao.cotacaoAtual!, acao.moeda) }}</strong></div><div><small>Atualização</small><strong>{{ formatDate(acao.dataHoraCotacao, true) }}</strong></div>} @else {<div class="asset-quote-unavailable">Cotação atual indisponível. Não foi possível calcular o valor atual.</div>}
               </section>
               @if (cotacaoDesatualizada()) {<p class="notice warning">A cotação pode estar desatualizada.</p>}
             }
@@ -400,7 +401,7 @@ export class AcoesPage {
               </thead>
               <tbody>
                 @for (position of positions(); track position.id) {
-                  <tr>
+                  <tr tabindex="0">
                     <td class="asset-column"><div class="asset-cell"><app-asset-logo [ticker]="position.ticker" [companyName]="position.nomeEmpresa" [logoUrl]="position.logoUrl" [size]="40" /><span><strong class="asset-ticker">{{ position.ticker.trim().toUpperCase() }}</strong><small class="asset-company-name">{{ position.nomeEmpresa }}</small></span></div></td>
                     <td class="numeric-cell quantity-cell">{{ position.quantidade }}</td>
                     <td class="numeric-cell">{{ money(position.precoMedio, position.moeda) }}</td>
@@ -444,6 +445,7 @@ export class AcoesPage {
   </section>`,
 })
 export class CarteirasPage {
+  readonly formatDate = formatDate;
   private readonly api = inject(CarteirasApiService);
   private readonly acoesApi = inject(AcoesApiService);
   private readonly corretorasApi = inject(CorretorasApiService);
@@ -673,7 +675,7 @@ export class CarteirasPage {
             <div
               class="bar"
               [style.height.%]="height(item.valor)"
-              [title]="item.dataHoraCotacao + ': ' + item.valor"
+              [title]="formatDate(item.dataHoraCotacao, true) + ': ' + item.valor"
             ></div>
           }
         </div>
@@ -687,8 +689,8 @@ export class CarteirasPage {
           </thead>
           <tbody>
             @for (item of items(); track item.id) {
-              <tr>
-                <td>{{ item.dataHoraCotacao }}</td>
+              <tr tabindex="0">
+                <td>{{ formatDate(item.dataHoraCotacao, true) }}</td>
                 <td>{{ money(item.valor) }}</td>
                 <td>{{ item.fonte }}</td>
               </tr>
@@ -700,6 +702,7 @@ export class CarteirasPage {
   </section>`,
 })
 export class HistoricoPage {
+  readonly formatDate = formatDate;
   private readonly api = inject(AcoesApiService);
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
@@ -774,7 +777,7 @@ export class HistoricoPage {
       </section>
       <section class="panel">
         <h2>Composição ({{ dashboard.quantidadeAtivos }} ativos)</h2>
-        <p class="muted">Última atualização: {{ dashboard.ultimaAtualizacao ?? 'indisponível' }}</p>
+        <p class="muted">Última atualização: {{ formatDate(dashboard.ultimaAtualizacao, true) }}</p>
         @if (!dashboard.composicao.length) {
           <app-empty-state title="Carteira sem posições" />
         } @else {
@@ -789,7 +792,7 @@ export class HistoricoPage {
             </thead>
             <tbody>
               @for (item of dashboard.composicao; track item.posicaoId) {
-                <tr>
+                <tr tabindex="0">
                   <td>{{ item.ticker }}</td>
                   <td>{{ money(item.valorInvestido) }}</td>
                   <td>{{ money(item.valorAtual) }}</td>
@@ -811,6 +814,7 @@ export class HistoricoPage {
   </section>`,
 })
 export class DashboardPage {
+  readonly formatDate = formatDate;
   private readonly api = inject(DashboardApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);

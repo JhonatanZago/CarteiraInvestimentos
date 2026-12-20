@@ -1,0 +1,138 @@
+/* Unified Sapphire semantic layer: geometry stays in the existing stylesheets; themes only change roles. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #080D19; --surface: #141D30; --surface-elevated: #202E49; --surface-glass: rgba(20,29,48,.76);
+  --border: #34476B; --primary: #4F6BFF; --primary-light: #91ABFF; --accent: #9B7CF5;
+  --text-primary: #F1F5FF; --text-secondary: #B4C0D8; --text-muted: #94A3B8;
+  --positive: #34D399; --negative: #FB7185; --warning: #FBBF24;
+  --shadow: rgba(2,8,23,.46); --shadow-panel: 0 22px 50px rgba(2,8,23,.30); --glow: rgba(79,107,255,.24); --reflection: rgba(155,124,245,.16);
+  --chart-line: #91ABFF; --chart-grid: rgba(145,171,255,.16); --chart-fill: rgba(79,107,255,.38);
+  --tooltip: rgba(10,18,34,.96); --input: #0D1729; --skeleton: #202E49;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #EAF0FA; --surface: #F5F8FE; --surface-elevated: #FFFFFF; --surface-glass: rgba(245,248,254,.78);
+  --border: #C1CFE6; --primary: #3D5BD8; --primary-light: #B8CAFF; --accent: #7954D1;
+  --text-primary: #172440; --text-secondary: #526580; --text-muted: #64748B;
+  --positive: #047857; --negative: #BE123C; --warning: #92400E;
+  --shadow: rgba(50,71,115,.16); --shadow-panel: 0 22px 50px rgba(50,71,115,.14); --glow: rgba(61,91,216,.16); --reflection: rgba(121,84,209,.12);
+  --chart-line: #3D5BD8; --chart-grid: rgba(61,91,216,.16); --chart-fill: rgba(61,91,216,.24);
+  --tooltip: rgba(255,255,255,.98); --input: #FFFFFF; --skeleton: #E2EAF8;
+}
+:root[data-theme] body { background: var(--background); color: var(--text-primary); }
+:root[data-theme] button:focus-visible,
+:root[data-theme] a:focus-visible,
+:root[data-theme] input:focus-visible,
+:root[data-theme] select:focus-visible { outline-color: var(--primary); }
+.theme-dark, .theme-light {
+  --theme-bg: var(--background); --theme-surface: var(--surface); --theme-surface-elevated: var(--surface-elevated); --theme-glass: var(--surface-glass);
+  --theme-border: var(--border); --theme-border-hover: var(--primary-light); --theme-primary: var(--primary); --theme-primary-hover: var(--primary-light); --theme-accent: var(--accent);
+  --theme-text: var(--text-primary); --theme-text-secondary: var(--text-secondary); --theme-text-muted: var(--text-muted); --theme-positive: var(--positive); --theme-negative: var(--negative); --theme-warning: var(--warning);
+  --theme-shadow: var(--shadow); --theme-glow: var(--glow); --theme-reflection: var(--reflection); --theme-chart-line: var(--chart-line); --theme-chart-grid: var(--chart-grid); --theme-chart-fill: var(--chart-fill); --theme-tooltip: var(--tooltip); --theme-input: var(--input); --theme-skeleton: var(--skeleton);
+  --bg: var(--background); --surface: var(--surface); --surface-2: var(--surface-elevated); --line: var(--border);
+  --text: var(--text-primary); --muted: var(--text-secondary); --blue: var(--primary); --blue-light: var(--primary-light);
+  --violet: var(--accent); --positive: var(--positive); --negative: var(--negative);
+}
+.wealth-shell, .auth-page { color: var(--text-primary); background: var(--background); }
+.wealth-shell { background: radial-gradient(ellipse 70% 50% at 78% 0%, var(--glow), transparent 58%), radial-gradient(ellipse 50% 40% at 0% 100%, var(--reflection), transparent 68%), var(--background); }
+.wealth-shell::after { border-color: color-mix(in srgb, var(--primary) 52%, transparent); box-shadow: 0 0 30px var(--glow), 0 50px 0 -1px color-mix(in srgb, var(--accent) 45%, transparent), 0 100px 0 -2px color-mix(in srgb, var(--primary-light) 36%, transparent); }
+.wealth-header, .wealth-rail, .wealth-nav { border-color: var(--border); background: color-mix(in srgb, var(--surface) 84%, transparent); box-shadow: 0 12px 32px var(--shadow); }
+.wealth-header { background: color-mix(in srgb, var(--surface) 86%, transparent); }
+.wealth-search, .wealth-markets span { border-color: var(--border); background: color-mix(in srgb, var(--surface-elevated) 82%, transparent); color: var(--text-primary); }
+.wealth-search input, .wealth-search input::placeholder, .wealth-markets b, .wealth-markets strong, .wealth-profile, .nav-group a, .nav-group h2 { color: var(--text-primary); }
+.wealth-search input::placeholder, .wealth-profile small, .wealth-intro p, .wealth-metric small, .wealth-table th, .wealth-table td:first-child small, .activity-list p small, .activity-list time, .chart-label { color: var(--text-secondary); }
+.rail-collapse, .header-icon, .profile-menu, .wealth-rail a { color: var(--text-primary); background: transparent; }
+.wealth-nav { background: linear-gradient(145deg, color-mix(in srgb, var(--surface-elevated) 94%, transparent), color-mix(in srgb, var(--surface) 92%, transparent)); }
+.nav-group { border-color: color-mix(in srgb, var(--border) 76%, transparent); background: color-mix(in srgb, var(--surface-glass) 90%, transparent); }
+.nav-group a:hover, .nav-group a.active { background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 28%, transparent), color-mix(in srgb, var(--primary) 8%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-light) 62%, transparent); }
+.wealth-metric, .wealth-panel, .glass-panel, .state-card, .wealth-glass-surface { border-color: var(--border); background: linear-gradient(145deg, color-mix(in srgb, var(--surface-elevated) 82%, transparent), color-mix(in srgb, var(--surface) 94%, transparent)); box-shadow: 0 18px 46px var(--shadow), inset 0 1px 0 color-mix(in srgb, white 12%, transparent); }
+.wealth-metric:hover, .wealth-panel:hover { border-color: var(--primary-light); box-shadow: 0 22px 54px var(--shadow), inset 0 1px 0 color-mix(in srgb, white 16%, transparent); }
+.metric-primary { background: radial-gradient(ellipse at 8% 8%, color-mix(in srgb, var(--primary-light) 34%, transparent), transparent 46%), radial-gradient(ellipse at 92% 100%, color-mix(in srgb, var(--accent) 52%, transparent), transparent 55%), linear-gradient(128deg, color-mix(in srgb, var(--primary) 34%, var(--surface)), var(--surface) 68%) !important; border-color: var(--primary-light) !important; }
+.metric-icon { color: var(--primary-light); background: linear-gradient(140deg, color-mix(in srgb, var(--primary) 25%, var(--surface)), var(--surface-elevated)); }
+.wealth-metric strong, .panel-head h2, .donut > strong, .chart-tooltip-static strong, .page-heading h1, .auth-card h2 { color: var(--text-primary); }
+.wealth-metric em, .positive, .wealth-positive { color: var(--positive) !important; }
+.negative, .wealth-negative { color: var(--negative) !important; }
+.wealth-search kbd, .periods, .position-tabs { border-color: var(--border); background: color-mix(in srgb, var(--surface) 84%, transparent); }
+.periods button, .position-tabs button, .allocation-legend button, .link-button, .sort-button, .icon-button, .table-action { color: var(--primary); }
+.periods button:hover, .periods button.active, .position-tabs button:hover, .position-tabs button.active { background: var(--primary); color: white; }
+.gain-pill { background: color-mix(in srgb, var(--positive) 18%, var(--surface)); color: var(--positive); }
+.chart-grid { stroke: var(--chart-grid); }.chart-line { stroke: var(--chart-line); filter: drop-shadow(0 0 4px var(--glow)); }
+.chart-tooltip-static { border-color: var(--primary); background: var(--tooltip); box-shadow: 0 8px 24px var(--shadow); color: var(--text-primary); }
+.chart-tooltip-static small { color: var(--text-secondary); }.donut::after { background: var(--surface); }.donut { filter: drop-shadow(0 0 10px var(--glow)); }
+.wealth-table { background: var(--surface-glass); }.wealth-table th, .wealth-table td { border-color: color-mix(in srgb, var(--border) 72%, transparent); }.wealth-table th { background: color-mix(in srgb, var(--surface-elevated) 52%, transparent); }
+.wealth-table tbody tr:hover, .wealth-table tbody tr:focus-within { background: radial-gradient(420px circle at var(--mouse-x,50%) var(--mouse-y,50%), var(--glow), transparent 70%); box-shadow: inset 3px 0 var(--primary-light); }
+.asset-logo { background: linear-gradient(145deg, var(--primary), color-mix(in srgb, var(--accent) 64%, var(--primary))); color: white; }
+.activity-list > div { border-color: color-mix(in srgb, var(--border) 60%, transparent); }.positive-bg { background: color-mix(in srgb, var(--positive) 18%, var(--surface)); color: var(--positive); }.negative-bg { background: color-mix(in srgb, var(--negative) 16%, var(--surface)); color: var(--negative); }.violet-bg { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); color: var(--accent); }
+.intro-actions select, .inline-form input, .data-card, .button-ghost { border-color: var(--border); background: var(--input); color: var(--text-primary); }
+.refresh-button, .button-primary { border-color: var(--primary-light); background: linear-gradient(135deg, var(--primary-light), var(--primary) 58%, color-mix(in srgb, var(--primary) 74%, var(--accent))); color: white; box-shadow: 0 10px 24px var(--glow); }
+.button-ghost { color: var(--text-primary); }.button-ghost:hover { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--input)); }
+.resource-page { color: var(--text-primary); }.page-heading p, .state-card, .empty-state, .error-state { color: var(--text-secondary); }.eyebrow { color: var(--primary); }
+.premium-page .shared-page-header { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; }
+.shared-glass-table { background: var(--surface-glass); border-color: var(--border); box-shadow: var(--shadow-panel); }
+.shared-glass-table tr { border-bottom-color: color-mix(in srgb, var(--border) 58%, transparent); }
+.shared-glass-table tr:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.shared-glass-table td { color: var(--text-primary); }
+.shared-glass-table td small { color: var(--text-muted); }
+.shared-glass-table .positive { color: var(--positive) !important; }
+.shared-glass-table .negative { color: var(--negative) !important; }
+.premium-card { color: var(--text-primary); }
+.auth-page { background: var(--background); }.auth-art { background: radial-gradient(ellipse at 34% 22%, var(--glow), transparent 38%), linear-gradient(145deg, color-mix(in srgb, var(--surface-elevated) 96%, transparent), var(--background) 72%); }.auth-card-wrap { background: radial-gradient(ellipse at 72% 20%, var(--glow), transparent 42%), var(--background); }.auth-card { border-color: var(--border); background: linear-gradient(145deg, color-mix(in srgb, var(--surface-elevated) 92%, transparent), color-mix(in srgb, var(--surface) 86%, transparent)); box-shadow: 0 28px 90px var(--shadow), inset 0 1px 0 color-mix(in srgb, white 18%, transparent); }.auth-card h2, .art-copy h1 { color: var(--text-primary); }.muted, .art-copy p, .brand small, .auth-switch, .check { color: var(--text-secondary) !important; }.field { border-color: var(--border); background: var(--input); color: var(--primary); }.field:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--glow), 0 0 22px var(--glow); }.field input { color: var(--text-primary); }.field input::placeholder { color: var(--text-muted); }.auth-switch a, .auth-page .eyebrow { color: var(--primary); }
+.form-error { border-color: color-mix(in srgb, var(--negative) 55%, transparent); background: color-mix(in srgb, var(--negative) 12%, var(--surface)); color: var(--negative); }
+.shimmer { background: linear-gradient(105deg, var(--skeleton) 35%, color-mix(in srgb, var(--primary) 20%, var(--skeleton)) 50%, var(--skeleton) 65%); }
+@media (prefers-reduced-motion: reduce) { .wealth-metric, .wealth-panel, .button, .field { transition: none; } }
+
+/* The dashboard material layer has intentionally high specificity; mirror that scope for Pearl. */
+.wealth-shell.theme-light:has(.dashboard-page) { background: radial-gradient(ellipse 72% 55% at 82% -12%, rgba(61,91,216,.14), transparent 64%), radial-gradient(ellipse 52% 42% at 8% 106%, rgba(121,84,209,.12), transparent 68%), linear-gradient(135deg, #EAF0FA 0%, #F5F8FE 52%, #EAF0FA 100%); }
+.wealth-shell.theme-light:has(.dashboard-page)::after { inset: auto 0 0; height: 180px; border: 0; border-radius: 0; background: linear-gradient(165deg, transparent 20%, color-mix(in srgb, var(--primary-light) 24%, transparent), transparent 74%); box-shadow: none; transform: none; opacity: .7; }
+.wealth-shell.theme-light .wealth-header { background: color-mix(in srgb, var(--surface) 88%, transparent); border-color: var(--border); }
+.wealth-shell.theme-light .wealth-rail { background: color-mix(in srgb, var(--surface) 72%, transparent); border-color: var(--border); }
+.wealth-shell.theme-light .wealth-nav { background: linear-gradient(145deg, color-mix(in srgb, var(--surface-elevated) 94%, transparent), color-mix(in srgb, var(--surface) 90%, transparent)); border-color: var(--border); box-shadow: 0 12px 32px var(--shadow), inset 0 1px 0 rgba(255,255,255,.8); }
+.wealth-shell.theme-light .nav-group { background: linear-gradient(140deg, #FFFFFF, #F0F5FD 58%, #E8EEFB); border-color: var(--border); }
+.wealth-shell.theme-light .wealth-panel, .wealth-shell.theme-light .wealth-metric { background: linear-gradient(150deg, rgba(255,255,255,.94), rgba(245,248,254,.94) 52%, rgba(232,238,251,.92)); border-color: var(--border); box-shadow: 0 18px 46px var(--shadow), inset 0 1px 0 rgba(255,255,255,.96); }
+.wealth-shell.theme-light .metric-primary { background: radial-gradient(ellipse at 8% 8%, rgba(184,202,255,.58), transparent 46%), radial-gradient(ellipse at 92% 100%, rgba(121,84,209,.22), transparent 55%), linear-gradient(128deg, #FFFFFF, #E5EDFF 68%) !important; border-color: var(--primary-light) !important; }
+.wealth-shell.theme-light .positions-card { background: linear-gradient(156deg, #FFFFFF, #F2F6FD 85%); }.wealth-shell.theme-light .activity-card { background: linear-gradient(150deg, #FFFFFF, #F2F6FD 70%, #E8EEFB); }
+.wealth-shell.theme-light .wealth-table { background: transparent; }.wealth-shell.theme-light .wealth-table th { background: transparent; color: var(--text-secondary); }.wealth-shell.theme-light .wealth-table td { border-color: color-mix(in srgb, var(--border) 75%, transparent); color: var(--text-primary); }.wealth-shell.theme-light .wealth-table tr:nth-child(odd) td { background: color-mix(in srgb, var(--glow) 20%, transparent); }
+.wealth-shell.theme-light .chart-label { fill: var(--text-secondary); }.wealth-shell.theme-light .chart-tooltip-static { color: var(--text-primary); }.wealth-shell.theme-light .donut::after { background: var(--surface); }
+.wealth-shell.theme-light .panel-head h2, .wealth-shell.theme-light .wealth-metric strong, .wealth-shell.theme-light .donut > strong { color: var(--text-primary); }
+
+/* 21.5: keep the approved sapphire atmosphere visible through real glass. */
+.wealth-shell:has(.dashboard-page) .wealth-panel,
+.wealth-shell:has(.dashboard-page) .wealth-metric {
+  background: linear-gradient(145deg, rgba(32,46,73,.62), rgba(17,24,39,.68) 56%, rgba(8,13,25,.76));
+  border-color: rgba(113,149,255,.42);
+  backdrop-filter: blur(16px) saturate(1.12);
+  -webkit-backdrop-filter: blur(16px) saturate(1.12);
+  box-shadow: 0 18px 46px rgba(0,0,0,.24), inset 0 1px 0 rgba(202,218,255,.12);
+}
+.wealth-shell:has(.dashboard-page) .wealth-nav {
+  background: linear-gradient(150deg, rgba(23,38,61,.70), rgba(20,22,43,.72));
+  border-color: rgba(113,149,255,.54);
+  backdrop-filter: blur(18px) saturate(1.14);
+  -webkit-backdrop-filter: blur(18px) saturate(1.14);
+}
+.wealth-shell:has(.dashboard-page) .wealth-table { background: transparent; }
+.wealth-shell:has(.dashboard-page) .donut::after { inset: 25%; background: rgba(8,13,25,.88); box-shadow: inset 0 0 0 1px rgba(145,171,255,.16); }
+.wealth-shell:has(.dashboard-page) .donut > strong { z-index: 2; }
+.wealth-shell.theme-light:has(.dashboard-page) .wealth-panel,
+.wealth-shell.theme-light:has(.dashboard-page) .wealth-metric {
+  background: linear-gradient(145deg, rgba(255,255,255,.74), rgba(245,248,254,.70) 56%, rgba(226,234,249,.72));
+  border-color: rgba(89,119,194,.34);
+  backdrop-filter: blur(16px) saturate(1.08);
+  -webkit-backdrop-filter: blur(16px) saturate(1.08);
+  box-shadow: 0 18px 46px rgba(47,66,112,.14), inset 0 1px 0 rgba(255,255,255,.82);
+}
+.wealth-shell.theme-light:has(.dashboard-page) .donut::after { background: rgba(245,248,254,.92); }
+.wealth-shell.theme-light:has(.dashboard-page) .wealth-nav { background: linear-gradient(150deg, color-mix(in srgb, var(--surface-elevated) 82%, transparent), color-mix(in srgb, var(--surface) 78%, transparent)); border-color: var(--border); }
+.wealth-shell.theme-light:has(.dashboard-page) .wealth-markets span { background: linear-gradient(145deg, color-mix(in srgb, var(--surface-elevated) 88%, transparent), color-mix(in srgb, var(--surface) 82%, transparent)); color: var(--text-primary); }
+.wealth-shell.theme-light:has(.dashboard-page) .metric-primary { background: url("./patrimonio-reflection.svg") center / 100% 100% no-repeat, radial-gradient(ellipse 72% 120% at 8% 8%, rgba(184,202,255,.42), transparent 46%), radial-gradient(ellipse 56% 110% at 91% 100%, rgba(121,84,209,.24), transparent 52%), linear-gradient(128deg, #FFFFFF 0%, #E5EDFF 68%) !important; }
+
+@media (min-width: 1201px) {
+  .dashboard-page .metric-primary { margin-top: -2px; }
+  .dashboard-page .wealth-reflective-card:not(.metric-primary) { margin-top: 2px; min-height: 124px; }
+}
+@supports not ((backdrop-filter: blur(1px))) {
+  .wealth-shell:has(.dashboard-page) .wealth-panel,
+  .wealth-shell:has(.dashboard-page) .wealth-metric { background: #17243b; }
+  .wealth-shell.theme-light:has(.dashboard-page) .wealth-panel,
+  .wealth-shell.theme-light:has(.dashboard-page) .wealth-metric { background: #f5f8fe; }
+}

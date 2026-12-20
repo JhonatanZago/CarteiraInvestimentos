@@ -1,0 +1,191 @@
+.nav-heading-icon { display: none }
+/* Keep the dashboard's materials local to its mounted shell. */
+@scope (.wealth-shell:has(.dashboard-page)) {
+  :scope.theme-dark {
+    --theme-bg: #060b14;
+    --theme-surface: #0b1424;
+    --theme-surface-elevated: #202e49;
+    --theme-border: #3b5078;
+    --theme-primary-hover: #91abff;
+    --theme-accent: #9b7cf5;
+    --theme-text: #eaf0ff;
+    --theme-text-secondary: #b4c4e1;
+    --theme-chart-line: #96caff;
+  }
+  :scope, button, select, input, .panel-head h2, .wealth-metric strong,
+  .nav-group h2, .donut strong, .chart-tooltip-static strong, .wealth-intro h1, .header-brand strong {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .wealth-header {
+    background: linear-gradient(175deg,var(--theme-bg),var(--theme-surface));
+    box-shadow: inset 0 -1px 0 var(--theme-border), 0 3px 12px var(--theme-shadow);
+  }
+  .header-brand { gap: 20px }
+  .header-brand strong { font-size: 20px }
+  .header-brand small, .wealth-markets span { font-size: 13px }
+  .wealth-markets i { color: var(--theme-text-secondary); font-size: 11px }
+  .wealth-nav {
+    padding: 16px 12px 35px;
+    background: radial-gradient(ellipse at 95% 104%,var(--theme-reflection),transparent 34%),var(--theme-glass);
+    box-shadow: inset 0 0 19px var(--theme-glow), inset 0 1px 1px var(--theme-primary-hover), 0 9px 22px var(--theme-shadow);
+  }
+  .nav-group, .nav-group:last-child {
+    padding: 7px 8px;
+    border: 1px solid color-mix(in srgb,var(--theme-border) 72%,transparent);
+    border-radius: 10px;
+    background: linear-gradient(140deg,var(--theme-surface-elevated),var(--theme-surface) 55%,var(--theme-glass));
+  }
+  .nav-group + .nav-group { margin-top: 10px }
+  :scope.theme-dark .wealth-nav {
+    background:
+      radial-gradient(ellipse 65% 25% at 105% 102%,#9172daaa,transparent),
+      radial-gradient(ellipse 80% 30% at 4% 108%,#387eff99,transparent),
+      linear-gradient(135deg,#1a2c43,#0d1725 26%,#101a2c 62%,#27253e);
+  }
+  :scope.theme-dark .wealth-nav::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0; height: 29px; border-radius: 0 0 16px 16px; pointer-events:none;
+    background: radial-gradient(ellipse 66% 100% at 65% -21%,transparent 78%,#aba7f38c 82%,transparent 90%);
+  }
+  :scope.theme-dark .positions-card {
+    background: radial-gradient(ellipse at 2% 0%,#30416688,transparent 55%),linear-gradient(148deg,#202c45,#142035 62%,#0b1424);
+  }
+  :scope.theme-dark .activity-card {
+    background: radial-gradient(ellipse at 98% 107%,#27358188,transparent 28%),linear-gradient(150deg,#1a2941,#0b1424 57%,#101929);
+  }
+  .gain-pill, .donut small { font-family: inherit }
+  .gain-pill { font-size: 12px }
+  .wealth-profile strong, .activity-list time { font-size: 14px }
+  .nav-group a { padding: 7px 10px; min-height: 34px }
+  .nav-group h2 { padding: 5px 10px 7px }
+  .wealth-intro p { font-size: 15px }
+  .panel-head h2 { font-size: 18px; letter-spacing: -.025em }
+  .wealth-panel {
+    border-color: var(--theme-border);
+    background: linear-gradient(156deg,var(--theme-surface-elevated) -20%,var(--theme-surface) 38%,var(--theme-surface) 80%,var(--theme-glass));
+    box-shadow: inset 0 1px 1px color-mix(in srgb,var(--theme-primary-hover) 44%,transparent), 0 8px 18px var(--theme-shadow);
+  }
+  .positions-card {
+    display: flex; flex-direction: column; padding: 12px;
+    background: linear-gradient(156deg,var(--theme-surface-elevated),var(--theme-surface) 85%);
+  }
+  .positions-card .panel-head { padding-inline: 6px; margin-bottom: 4px }
+  .positions-card .table-scroll { min-height: 0; flex: 1 }
+  .positions-card .panel-head { order: 0 }
+  .positions-card .table-scroll { order: 2 }
+  .positions-card .sort-button { order: 1; margin-block: -1px 0 }
+  .positions-card .sort-button { position: static; align-self: end; padding: 2px 6px }
+  .wealth-table { background: transparent; font-size: 13px; border-radius: 8px }
+  .wealth-table th { font-size: 12px; background: transparent }
+  .wealth-table td, .wealth-table th { padding-block: 6px }
+  .wealth-table td { padding-block: 8px }
+  .wealth-table tr:nth-child(odd) td { background: color-mix(in srgb,var(--theme-glow) 24%,transparent) }
+  .wealth-table td:first-child small { font-size: 11px }
+  .wealth-table td:first-child { padding-left: 50px }
+  .asset-logo { width: 31px; height: 31px; font-size: 11px }
+  .panel-head h2 > svg:first-child { display: none }
+  .periods button, .position-tabs button, .allocation-legend button { font-size: 13px }
+  .donut { width: min(178px,100%); height: auto; aspect-ratio: 1; box-shadow: inset 0 0 0 1px var(--theme-primary-hover) }
+  .donut::after { inset: 16% }
+  .allocation-body { min-width: 0; height: auto; min-height: 174px }
+  .chart-line { stroke: var(--theme-chart-line) }
+  .wealth-chart::before { content: none }
+  .chart-label { font-size: 13px; fill: var(--theme-text-secondary) }
+  .wealth-chart { overflow: visible }
+  .wealth-chart svg { overflow: visible }
+  .chart-tooltip-static { top: 4%; left: 64% }
+  .nav-group h2 { display:flex; align-items:center; gap:10px; font-size:14px }
+  .nav-heading-icon {
+    display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
+    background: linear-gradient(140deg,var(--theme-glow),var(--theme-surface-elevated));
+    box-shadow: inset 0 1px 1px var(--theme-border);
+  }
+  .nav-group h2 svg { color: var(--theme-primary-hover) }
+  .wealth-table tbody tr:focus-within { background: var(--theme-glow) }
+  .activity-list p strong { font-size: 14px }
+  .activity-list p small, .activity-list time { font-size: 12px }
+  @media(min-width: 1201px) {
+    .dashboard-page { max-width: 1328px }
+    .wealth-intro { align-items: flex-start }
+    .intro-actions select { min-width: clamp(200px,17vw,282px) }
+    .wealth-nav { width: 225px }
+    .wealth-header { gap: 17px }
+    .wealth-markets span { padding-inline: clamp(12px,1.3vw,22px) }
+    .wealth-details .wealth-panel { height: 301px }
+    .allocation-body { padding: 4px 0 0 }
+    .chart-tooltip-static small { font-size: 12px }
+    .evolution-card .chart-line { filter: drop-shadow(0 0 3px var(--theme-chart-line)) }
+    .wealth-rail { background: transparent; border-right: 0 }
+    .wealth-main { padding-top: 89px }
+    .evolution-card, .allocation-card { padding: 14px 18px }
+    .wealth-chart { height: 177px }
+    .wealth-details { margin-top: 1px }
+  }
+  @media(max-width: 760px) {
+    .wealth-main { padding-top: 118px }
+    .panel-head { flex-wrap: wrap }
+    .periods, .position-tabs { max-width: 100%; overflow-x: auto }
+    .positions-card { min-height: 300px }
+  }
+}
+
+/* High-fidelity desktop alignment: match the approved 1648px composition without freezing smaller layouts. */
+@media (min-width: 1201px) {
+  .wealth-shell:has(.dashboard-page) .wealth-main { padding-top: 85px; }
+  .wealth-shell:has(.dashboard-page) .wealth-charts { height: 252px; margin-bottom: 20px; }
+  .wealth-shell:has(.dashboard-page) .wealth-charts > .wealth-panel { min-height: 252px; height: 252px; }
+  .wealth-shell:has(.dashboard-page) .wealth-details,
+  .wealth-shell:has(.dashboard-page) .wealth-details > .wealth-panel { height: 297px; min-height: 297px; }
+}
+
+.wealth-shell:has(.dashboard-page) .periods button,
+.wealth-shell:has(.dashboard-page) .position-tabs button,
+.wealth-shell:has(.dashboard-page) .allocation-legend button,
+.wealth-shell:has(.dashboard-page) .allocation-legend button b {
+  color: var(--theme-text-secondary);
+}
+
+.wealth-shell:has(.dashboard-page) .periods button.active,
+.wealth-shell:has(.dashboard-page) .position-tabs button.active,
+.wealth-shell:has(.dashboard-page) .allocation-legend button.active,
+.wealth-shell:has(.dashboard-page) .allocation-legend button.active b {
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wealth-shell:has(.dashboard-page) .periods button,
+  .wealth-shell:has(.dashboard-page) .position-tabs button,
+  .wealth-shell:has(.dashboard-page) .allocation-legend button { transition: none; }
+}
+
+/* Final dashboard token pass: the four regions share one palette, with elevation carried by surface tone. */
+@scope (.wealth-shell:has(.dashboard-page)) {
+  :scope.theme-dark {
+    --theme-bg: #070a12;
+    --theme-surface: #111827;
+    --theme-surface-elevated: #202e49;
+    --theme-border: #3b5078;
+    --theme-border-hover: #91abff;
+    --theme-primary: #4f6bff;
+    --theme-primary-hover: #91abff;
+    --theme-accent: #9b7cf5;
+    --theme-text: #eaf0ff;
+    --theme-text-secondary: #b4c4e1;
+    --theme-text-muted: #94a3b8;
+    --theme-glow: rgba(79,107,255,.28);
+    --theme-reflection: rgba(155,124,245,.18);
+    --theme-shadow: rgba(0,0,0,.46);
+  }
+  :scope, :scope button, :scope input, :scope select {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .wealth-header { background: linear-gradient(180deg,rgba(7,10,18,.96),rgba(10,17,32,.88)); border-color: rgba(59,80,120,.72); }
+  .wealth-rail { background: rgba(7,10,18,.58); border-color: rgba(59,80,120,.46); }
+  .wealth-panel { background: linear-gradient(150deg,rgba(32,46,73,.86),rgba(17,24,39,.94) 46%,rgba(11,18,32,.96)); border-color: rgba(59,80,120,.92); box-shadow: inset 0 1px 0 rgba(145,171,255,.18), 0 16px 34px rgba(0,0,0,.34); }
+  .wealth-search, .wealth-markets span { background: linear-gradient(145deg,rgba(32,46,73,.72),rgba(11,18,32,.9)); }
+  .wealth-table th { color: var(--theme-text-secondary); }
+  .wealth-table td { border-color: rgba(59,80,120,.52); }
+}

@@ -7,7 +7,7 @@ import { Component, input, output } from '@angular/core';
 })
 export class EmptyStateComponent { readonly title = input.required<string>(); readonly detail = input('Nenhum registro encontrado.'); }
 
-@Component({ selector: 'app-loading', standalone: true, template: `<p class="loading" role="status">Carregando…</p>` })
+@Component({ selector: 'app-loading', standalone: true, template: `<div class="loading" role="status"><span>Carregando…</span><div class="loading-skeleton" aria-hidden="true"><i></i><i></i><i></i></div></div>` })
 export class LoadingComponent {}
 
 @Component({

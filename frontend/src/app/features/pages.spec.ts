@@ -45,7 +45,7 @@ describe('DashboardPage', () => {
     const fixture = TestBed.createComponent(DashboardPage);
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('125');
-    expect(fixture.nativeElement.textContent).toContain('2026-08-26T12:00:00Z');
+    expect(fixture.nativeElement.textContent).toContain('26/08/2026');
   });
 });
 

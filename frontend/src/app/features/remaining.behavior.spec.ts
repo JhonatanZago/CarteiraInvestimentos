@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import { CarteirasApiService, AcoesApiService, CorretorasApiService } from '../core/api/api.services';
+import { CarteirasApiService, AcoesApiService, CorretorasApiService, InsightsApiService } from '../core/api/api.services';
 import { NotificationService } from '../core/feedback/notification.service';
 import { ThemeService } from '../core/theme/theme.service';
 import { AuthService } from '../core/auth/auth.service';
@@ -48,6 +48,10 @@ describe('VendasPage behavior', () => {
     expect(page.salvando()).toBe(false);
     expect(page.posicao()?.id).toBe(8);
     page.usarCotacaoAtual(); expect(page.preco).toBe(40);
+    page.posicoes.set([{ ...position, cotacaoAtual: null }]);
+    page.selecionar(8); expect(page.preco).toBe(30);
+    page.quantidade = 2; page.taxas = -1; page.simular(); expect(page.previsao()).toBeNull();
+    page.taxas = 0; page.data = ''; expect(page.valido()).toBe(false);
     page.selecionar(null); expect(page.previsao()).toBeNull();
   });
 
@@ -87,7 +91,7 @@ describe('PositionTablePage behavior', () => {
 describe('layout behavior', () => {
   it('calculates initials, route state and closes account menus', async () => {
     const auth = { logout: () => of(void 0) }; const router = { url: '/dashboard/3', navigateByUrl: vi.fn() };
-    await TestBed.configureTestingModule({ imports: [AppLayoutComponent, AuthLayoutComponent], providers: [{ provide: AuthService, useValue: auth }, { provide: Router, useValue: router }, { provide: ActivatedRoute, useValue: {} }, { provide: NotificationService, useValue: {} }, { provide: ThemeService, useValue: {} } ] }).overrideComponent(AppLayoutComponent, { set: { template: '' } }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [AppLayoutComponent, AuthLayoutComponent], providers: [{ provide: AuthService, useValue: auth }, { provide: Router, useValue: router }, { provide: ActivatedRoute, useValue: {} }, { provide: NotificationService, useValue: {} }, { provide: ThemeService, useValue: {} }, { provide: AcoesApiService, useValue: {} }, { provide: CarteirasApiService, useValue: {} }, { provide: CorretorasApiService, useValue: {} }, { provide: InsightsApiService, useValue: { indicators: () => of([]) } } ] }).overrideComponent(AppLayoutComponent, { set: { template: '' } }).compileComponents();
     const page = TestBed.createComponent(AppLayoutComponent).componentInstance; expect(page.isOverviewRoute()).toBe(true); expect(page.initials('John Doe', '')).toBe('JD'); expect(page.initials('', 'john@example.com')).toBe('JO'); page.toggleAccount(); expect(page.accountOpen()).toBe(true); page.onEscape(); expect(page.accountOpen()).toBe(false); page.switchAccount(); expect(router.navigateByUrl).toHaveBeenCalled();
     router.url = '/dashboard'; expect(page.isOverviewRoute()).toBe(true);
     router.url = '/carteiras'; expect(page.isOverviewRoute()).toBe(false);

@@ -30,6 +30,11 @@ describe('PositionTablePage', () => {
     ] }).compileComponents();
     const page = TestBed.createComponent(PositionTablePage).componentInstance;
     page.form = { acaoId: 2, corretoraId: 3, quantidade: 2, precoMedio: 40, dataPrimeiraCompra: '2026-01-01' };
+    page.form.corretoraId = null as any; expect(page.valid()).toBe(false);
+    page.form.corretoraId = 3; page.form.quantidade = 0; expect(page.valid()).toBe(false);
+    page.form.quantidade = 2; page.form.precoMedio = 0; expect(page.valid()).toBe(false);
+    page.form.precoMedio = 40; page.form.dataPrimeiraCompra = ''; expect(page.valid()).toBe(false);
+    page.form.dataPrimeiraCompra = '2026-01-01'; expect(page.valid()).toBe(true);
     page.save();
     expect(api.createPosition).toHaveBeenCalledWith(1, page.form);
     expect(api.listPositionsPage).toHaveBeenCalledTimes(2);

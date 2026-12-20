@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"compare":"node compare.mjs"},"devDependencies":{"playwright":"^1.51.0","sharp":"^0.33.5","pixelmatch":"^7.1.0"}}

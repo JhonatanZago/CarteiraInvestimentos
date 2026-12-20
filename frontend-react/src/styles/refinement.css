@@ -1,0 +1,33 @@
+/* Midnight Sapphire refinement: one token layer over the existing theme provider. */
+:root[data-theme="dark"]{--theme-bg:#080B14;--theme-surface:#101827;--theme-surface-elevated:#1B2944;--theme-glass:rgba(16,24,39,.72);--theme-text:#F1F5FF;--theme-text-secondary:#B4C0D8;--theme-text-muted:#94A3B8;--theme-border:#34476B;--theme-border-hover:#82A5FF;--theme-primary:#4F6BFF;--theme-primary-hover:#82A5FF;--theme-accent:#A78BFA;--theme-positive:#34D399;--theme-negative:#FB7185;--theme-warning:#FBBF24;--theme-shadow:rgba(0,0,0,.42);--theme-glow:rgba(79,107,255,.22);--theme-chart-line:#82A5FF;--theme-chart-grid:rgba(130,165,255,.14);--theme-chart-fill:rgba(79,107,255,.38);--theme-tooltip:rgba(16,24,39,.94);--theme-input:#0B1322;--theme-skeleton:#1B2944;--theme-reflection:rgba(167,139,250,.14)}
+:root[data-theme="light"]{--theme-bg:#F3F6FD;--theme-surface:#FFFFFF;--theme-surface-elevated:#E8EEFB;--theme-glass:rgba(255,255,255,.76);--theme-text:#16213A;--theme-text-secondary:#50617D;--theme-text-muted:#64748B;--theme-border:#CBD6EB;--theme-border-hover:#4F6BFF;--theme-primary:#3D5BE8;--theme-primary-hover:#3150D0;--theme-accent:#7658C9;--theme-positive:#087F5B;--theme-negative:#C63C58;--theme-warning:#B7791F;--theme-shadow:rgba(50,71,115,.15);--theme-glow:rgba(79,107,255,.16);--theme-chart-line:#3D5BE8;--theme-chart-grid:rgba(61,91,232,.14);--theme-chart-fill:rgba(61,91,232,.22);--theme-tooltip:rgba(255,255,255,.96);--theme-input:#F8FAFF;--theme-skeleton:#E8EEFB;--theme-reflection:rgba(118,88,201,.12)}
+.wealth-shell{background:radial-gradient(ellipse at 78% 0%,rgba(79,107,255,.12),transparent 48%),radial-gradient(ellipse at 0% 95%,rgba(167,139,250,.07),transparent 42%),var(--theme-bg)}
+.wealth-shell::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E")}
+.wealth-header,.wealth-nav,.wealth-panel,.wealth-metric,.wealth-search,.wealth-markets span{backdrop-filter:blur(18px) saturate(1.2)}
+.wealth-panel,.wealth-metric{box-shadow:0 18px 46px var(--theme-shadow),inset 0 1px 0 rgba(255,255,255,.06);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.wealth-panel::after,.wealth-metric::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(260px circle at var(--mouse-x,50%) var(--mouse-y,50%),rgba(130,165,255,.16),transparent 70%);opacity:0;transition:opacity .22s ease;mix-blend-mode:screen}
+.wealth-panel:hover,.wealth-metric:hover{transform:translateY(-1px);box-shadow:0 22px 54px var(--theme-shadow),inset 0 1px 0 rgba(255,255,255,.1)}
+.wealth-panel:hover::after,.wealth-metric:hover::after{opacity:1}
+.metric-primary{background:linear-gradient(135deg,color-mix(in srgb,var(--theme-primary) 24%,var(--theme-surface)),var(--theme-surface) 64%)!important;border-color:var(--theme-border-hover)!important}
+.metric-primary::before{opacity:.22!important;background:radial-gradient(280px circle at var(--mouse-x,50%) var(--mouse-y,50%),rgba(167,139,250,.28),transparent 70%)}
+.wealth-table{border-radius:14px;overflow:hidden;background:var(--theme-glass);backdrop-filter:blur(12px) saturate(1.12)}
+.wealth-table tbody tr{position:relative;transition:background .18s ease,box-shadow .18s ease}
+.wealth-table tbody tr:hover,.wealth-table tbody tr:focus-within{box-shadow:inset 3px 0 var(--theme-primary-hover);background:radial-gradient(420px circle at var(--mouse-x,50%) var(--mouse-y,50%),var(--theme-glow),transparent 70%)}
+.wealth-table th{background:rgba(27,41,68,.5)}
+.wealth-glass-surface{background:var(--theme-glass);border:1px solid color-mix(in srgb,var(--theme-border) 72%,transparent);backdrop-filter:blur(14px) saturate(1.18);border-radius:14px}
+.wealth-animated-list>*{animation:list-reveal .35s cubic-bezier(.22,1,.36,1) both}.wealth-animated-list>*:nth-child(2){animation-delay:35ms}.wealth-animated-list>*:nth-child(3){animation-delay:70ms}.wealth-animated-list>*:nth-child(4){animation-delay:105ms}
+@keyframes list-reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.shimmer{background:linear-gradient(105deg,var(--theme-skeleton) 35%,color-mix(in srgb,var(--theme-primary) 20%,var(--theme-skeleton)) 50%,var(--theme-skeleton) 65%);background-size:200% 100%}
+@media(prefers-reduced-motion:reduce){.wealth-panel,.wealth-metric,.wealth-table tbody tr{transition:none}.wealth-panel:hover,.wealth-metric:hover{transform:none}.wealth-panel::after,.wealth-metric::after{display:none}.wealth-animated-list>*{animation:none}}
+
+/* The new theme is revealed with the new document tree; no opaque full-screen cover. */
+::view-transition-group(root){animation:none}
+::view-transition-image-pair(root){isolation:isolate}
+::view-transition-old(root){z-index:1;animation:theme-old-settle 260ms ease both}
+::view-transition-new(root){z-index:2;animation:theme-circular-reveal 620ms cubic-bezier(.22,1,.36,1) both}
+@keyframes theme-circular-reveal{from{clip-path:circle(0 at var(--theme-reveal-x) var(--theme-reveal-y))}to{clip-path:circle(var(--theme-reveal-radius) at var(--theme-reveal-x) var(--theme-reveal-y))}}
+@keyframes theme-old-settle{from{opacity:1}to{opacity:.96}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+
+/* Dashboard depth: keep the shared glass/reflection effects, but give the shell a quieter midnight base. */
+.wealth-shell:has(.dashboard-page){background:radial-gradient(ellipse 72% 55% at 82% -12%,rgba(79,107,255,.22),transparent 64%),radial-gradient(ellipse 52% 42% at 8% 106%,rgba(155,124,245,.16),transparent 68%),linear-gradient(135deg,#070a12 0%,#0a1120 52%,#070a12 100%)}

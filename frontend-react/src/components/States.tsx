@@ -1,0 +1,3 @@
+export function LoadingState({ label = 'Carregando dados…' }: { label?: string }) { return <div className="page-state"><div className="spinner" aria-hidden="true"/><span>{label}</span></div>; }
+export function EmptyState({ title, detail }: { title: string; detail: string }) { return <div className="empty-state"><strong>{title}</strong><span>{detail}</span></div>; }
+export function ErrorState({ message, retry }: { message: string; retry: () => void }) { return <div className="error-state"><strong>Não foi possível carregar</strong><span>{message}</span><button className="button button-ghost" onClick={retry}>Tentar novamente</button></div>; }
