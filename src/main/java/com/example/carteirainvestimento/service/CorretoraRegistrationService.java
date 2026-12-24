@@ -6,6 +6,7 @@ import java.time.ZoneOffset;
 import com.example.carteirainvestimento.domain.Corretora;
 import com.example.carteirainvestimento.domain.StatusValidacaoCorretora;
 import com.example.carteirainvestimento.dto.corretora.CorretoraCreateRequest;
+import com.example.carteirainvestimento.dto.corretora.CorretoraUpdateRequest;
 import com.example.carteirainvestimento.exception.BusinessRuleException;
 import com.example.carteirainvestimento.exception.ExternalIntegrationException;
 import com.example.carteirainvestimento.exception.ResourceNotFoundException;
@@ -141,6 +142,18 @@ public class CorretoraRegistrationService {
             corretora.setStatusLogo("AVAILABLE");
             corretora.setLogoUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
         }
+        return repository.save(corretora);
+    }
+
+    @Transactional
+    public Corretora atualizar(Long id, CorretoraUpdateRequest request) {
+        Corretora corretora = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Corretora nao encontrada"));
+        corretora.setNumero(request.numero());
+        corretora.setComplemento(request.complemento());
+        corretora.setEmail(request.email());
+        corretora.setTelefone(request.telefone());
+        corretora.setWebsite(request.website());
         return repository.save(corretora);
     }
 }

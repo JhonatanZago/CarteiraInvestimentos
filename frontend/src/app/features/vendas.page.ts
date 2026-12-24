@@ -1,10 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { finalize, forkJoin } from 'rxjs';
 import { CarteirasApiService } from '../core/api/api.services';
 import { Carteira, Posicao, Venda } from '../core/api/api.models';
 import { formatMoney as money } from '../shared/money.util';
+import { formatDate } from '../shared/date-format.util';
 import { NotificationService } from '../core/feedback/notification.service';
 import { AssetLogoComponent } from '../shared/asset-logo.component';
 
@@ -13,12 +13,12 @@ type PeriodFilter = 6 | 12 | 0;
 
 @Component({
   standalone: true,
-  imports: [FormsModule, DecimalPipe, AssetLogoComponent],
+  imports: [FormsModule, AssetLogoComponent],
   templateUrl: './vendas.current.html',
   styleUrls: ['./vendas.page.scss', './vendas.analytics.scss', './vendas.combined.scss', './vendas.compact.scss', './vendas.final.scss', './vendas.chartfix.scss', './vendas.history.scss']
 })
 export class VendasPage {
-  private api=inject(CarteirasApiService); private notice=inject(NotificationService); readonly money=money;
+  private api=inject(CarteirasApiService); private notice=inject(NotificationService); readonly money=money; readonly formatDate=formatDate;
   carteiras=signal<Carteira[]>([]); posicoes=signal<Posicao[]>([]); vendas=signal<Venda[]>([]); carteiraId=signal<number|null>(null); posicaoId=signal<number|null>(null); posicao=signal<Posicao|null>(null); previsao=signal<Venda|null>(null); salvando=signal(false);
   quantidade=0; preco=0; taxas=0; data=new Date().toISOString().slice(0,10); precoModo:'ATUAL'|'INFORMADO'='ATUAL'; currencyFilter=signal<CurrencyFilter>('USD'); periodFilter=signal<number>(12); hoveredChart=signal<string|null>(null);
   filteredVendas=computed(()=>this.vendas().filter(v=>v.moeda===this.currencyFilter())); netTotal=computed(()=>this.filteredVendas().reduce((s,v)=>s+Number(v.resultadoRealizado??0),0));

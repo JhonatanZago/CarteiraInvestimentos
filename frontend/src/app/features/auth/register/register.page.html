@@ -1,9 +1,4 @@
-<main class="auth-page register-page">
-  <div class="auth-background" aria-hidden="true">
-    <div class="market-panel market-panel--growth"><span>Evolução do patrimônio</span><strong class="illustrative-value">R$ 287.430,12 <em>▲ +12,4%</em></strong><svg viewBox="0 0 260 130"><path class="grid-line" d="M0 25h260M0 65h260M0 105h260"/><path class="growth-fill" d="M0 105 C35 82 48 98 74 72 S115 92 142 58 S180 70 205 42 S235 48 260 16 V130H0Z"/><path class="growth-line" d="M0 105 C35 82 48 98 74 72 S115 92 142 58 S180 70 205 42 S235 48 260 16"/></svg><div class="chart-axis"><span>Jan</span><span>Fev</span><span>Mar</span><span>Abr</span><span>Mai</span><span>Jun</span></div></div>
-    <div class="market-panel market-panel--allocation"><span>Alocação da carteira</span><div class="allocation-body"><div class="donut"><i>100%<small>do seu patrimônio</small></i></div><ul><li><b class="dot dot--green"></b>Ações <small>28%</small></li><li><b class="dot dot--blue"></b>Renda fixa <small>42%</small></li><li><b class="dot dot--slate"></b>Fundos imobiliários <small>15%</small></li><li><b class="dot dot--teal"></b>Internacional <small>10%</small></li><li><b class="dot dot--gold"></b>Outros <small>5%</small></li></ul></div></div>
-    <p class="auth-quote auth-quote--left">Disciplina hoje,<br>liberdade amanhã.</p><p class="auth-quote auth-quote--right">Investir é construir<br>um amanhã maior.</p><span class="illustrative-label">Visual ilustrativo</span>
-  </div>
+<main appSpotlight class="auth-page register-page">
   <section class="register-card">
     <header><div class="brand-lockup"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-name">CARTEIRA</span></div><h1>Crie sua conta</h1><p class="card-subtitle">Comece a organizar seus investimentos.</p></header>
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>

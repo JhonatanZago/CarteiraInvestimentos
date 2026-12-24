@@ -1,10 +1,10 @@
 {
   "bomFormat" : "CycloneDX",
   "specVersion" : "1.6",
-  "serialNumber" : "urn:uuid:7445e0f7-4b14-45d5-8148-0fd99a70983f",
+  "serialNumber" : "urn:uuid:4e513f62-ea1d-439f-8b46-202a84ca5626",
   "version" : 1,
   "metadata" : {
-    "timestamp" : "2026-11-08T01:21:14Z",
+    "timestamp" : "2026-11-26T23:25:06Z",
     "tools" : {
       "components" : [
         {
@@ -750,6 +750,78 @@
         {
           "type" : "vcs",
           "url" : "https://github.com/h2database/h2database"
+        }
+      ],
+      "properties" : [
+        {
+          "name" : "cdx:maven:package:test",
+          "value" : "false"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/com.nimbusds/nimbus-jose-jwt@10.4?type=jar",
+      "publisher" : "Connect2id Ltd.",
+      "group" : "com.nimbusds",
+      "name" : "nimbus-jose-jwt",
+      "version" : "10.4",
+      "description" : "Java library for Javascript Object Signing and Encryption (JOSE) and JSON Web Tokens (JWT)",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "814c1bcc5ce8be81124064581de6ae11"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "0ca983d3f13080567e36ea554a15af38f31a0cb4"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "6f13f3480ddc53d820d276f582f54843cff1daf5c6e35e534947e9de7723b46b"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "2c210161826b6393d3b88e018e3bf767a68025f82f068f39176e6ef8a564068ea0bab5d00ab122a720e4848b9bd3c8dd51ae6dcfe96fc1e2686122e97c12ff84"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "681e240e663ae76955b1c82cc2b19c8d7abaec4e6c4b25044df269e24ebf3099"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "206a89b58a070074cc34a2767591dacda11ed82431b89e87ef4c5b88487970dba7e368962b9a62a580147ad6f554d1c94a676678e0944a10c7d1a023f3785418"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "184ea0532d4062d5b7a08d682e4789d0bf0c4499912432c07c2529907e42a127a8d6cea3389a867c057172192f21a359"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "6feef75df7a8caf639a76ddbcc5ab72e722f4e9cebf1c82ff1ba0113553e90e8df0da22576a859ef7a4be825912f8a6c"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/com.nimbusds/nimbus-jose-jwt@10.4?type=jar",
+      "modified" : false,
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://connect2id.com"
+        },
+        {
+          "type" : "distribution",
+          "url" : "https://oss.sonatype.org/service/local/staging/deploy/maven2/"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://bitbucket.org/connect2id/nimbus-jose-jwt"
         }
       ],
       "properties" : [
@@ -2392,6 +2464,118 @@
     },
     {
       "type" : "library",
+      "bom-ref" : "pkg:maven/org.flywaydb/flyway-core@11.14.1?type=jar",
+      "group" : "org.flywaydb",
+      "name" : "flyway-core",
+      "version" : "11.14.1",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "be00b644c2d679ce15db25c25ef4a37f"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "869ad74f22948c22904fd99cb78b9d5b8b8e18b4"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "45148edbcb55016418ff1ef7ecca3331b55f5216b3af4bd2db40063904db3715"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "d8d805b5707d1cbad1a003069c901fbf6500c4f193be200b17950b4e5f6176a70e055ba4b90cfe43809d255515cb2ed2d0b353728903f3dff5e36b9c811709d7"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "afd69d0c213c54ed88d7b6bbe408979431ad15d8b91b68e71e607bb19cc23af4"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "30e0a866e15db57ab6682d3523d22f22246ca1b9613e6b641b694d91de0d5c5b4042eead2a9e291650ee67ae9d52e83b0db3e3a60b20e4d4d98d722cd66c7c7a"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "d7e0c2201d68a48b66a3c27b562c83363a8dfd921e52ea34789ef97f36c306ac57600ca08dacf5a132e3c3d51528fe90"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "9204857563e610c044425ea0be5c9576a03b81399c96eb9c67a899ae907d6b0fd16ff7a423f956fe2e2aa8c808c5c618"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.flywaydb/flyway-core@11.14.1?type=jar",
+      "modified" : false,
+      "properties" : [
+        {
+          "name" : "cdx:maven:package:test",
+          "value" : "false"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/org.flywaydb/flyway-database-postgresql@11.14.1?type=jar",
+      "group" : "org.flywaydb",
+      "name" : "flyway-database-postgresql",
+      "version" : "11.14.1",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "1da758f74226f6dc2907ff09b8975b80"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "9d4df925a247eb7dcac1e812dc9ab9e81f5ec393"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "d7142273706f225e6890ff971f0c8ccc4e7fe253ab6ab9f20556b155c68bca8a"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "33bd95b5b16256b8e208ee1c188e4631750cd8eee68e97d5fa63f5e170c3e46a00931fcd9bbff1e0d41d113bbd5632ac06acad12c2c305103abd0d68494091ff"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "d5f6cebad404e959ebc732a41fc71f077602504de7f78877a747c78a4e481497"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "82659c4b3d4ecefe312c2c535ecd7abcc5e8c33c01e6fd3698678b891bf3f07afd298cc0dd265b392857c7e17a4603339efa378253a5543091759d6002a389a8"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "8c71087c4a079aa133427a8636032028f35187519b2008a596b426f443994559a04ded0f842517fc1c2bb572f5168774"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "22c7ee9517e039b77e66be5f548e0968e239c8e5fe44708b2910a0c0c45f906cec2b9d296de0ab47d0048d52d7b6d4ee"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.flywaydb/flyway-database-postgresql@11.14.1?type=jar",
+      "modified" : false,
+      "properties" : [
+        {
+          "name" : "cdx:maven:package:test",
+          "value" : "false"
+        }
+      ]
+    },
+    {
+      "type" : "library",
       "bom-ref" : "pkg:maven/org.glassfish.jaxb/jaxb-core@4.0.9?type=jar",
       "group" : "org.glassfish.jaxb",
       "name" : "jaxb-core",
@@ -3808,6 +3992,78 @@
     },
     {
       "type" : "library",
+      "bom-ref" : "pkg:maven/org.springframework.boot/spring-boot-flyway@4.0.9?type=jar",
+      "publisher" : "VMware, Inc.",
+      "group" : "org.springframework.boot",
+      "name" : "spring-boot-flyway",
+      "version" : "4.0.9",
+      "description" : "Spring Boot Flyway",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "703fc11ea8aae7916c2f1418ddbd8cc9"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "03b1e522bb8a4db59fc89a5f785e3bf62ab7d5da"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "8b372a99f67dbb6ac81938db0d7abb69e048fe3192f29ce7abf3b51bf6343388"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "beea856d304a840250573b1d6eeac38952757f496a642131aaab0ade32bdc02c44fbc4ec976672231ede3b126f8b50774751d06195c86cc290ee006e387ce0ee"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "7a8e15a9f4b12d0b8b1f89f1f0556d1b2d4bcba292d5e8c4dd1e730f37b0de36"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "3878ceecbf08fd10bcfaa00616cde36772ce24d867626204bd7e141ce36c28d57a15b910fbe870b0c201192f4e9cd03021c674978bbe63fc658ac7aae59c8f1c"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "4ae6809f8029c7b542a7f5c53c2b3bd8e1506165e99da05c3d24cdc13d997060dcd198ad26c73376ea5ede18ed44b36b"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "69d950bd9f8f263ed7afc1505b67f32581a9636cecd076f1bc2376e2ce38416b70390c5f22f60b1b584a4713f67e102f"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.springframework.boot/spring-boot-flyway@4.0.9?type=jar",
+      "modified" : false,
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://spring.io"
+        },
+        {
+          "type" : "issue-tracker",
+          "url" : "https://github.com/spring-projects/spring-boot/issues"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/spring-projects/spring-boot"
+        }
+      ],
+      "properties" : [
+        {
+          "name" : "cdx:maven:package:test",
+          "value" : "false"
+        }
+      ]
+    },
+    {
+      "type" : "library",
       "bom-ref" : "pkg:maven/org.springframework.boot/spring-boot-h2console@4.0.9?type=jar",
       "publisher" : "VMware, Inc.",
       "group" : "org.springframework.boot",
@@ -4576,6 +4832,78 @@
         }
       ],
       "purl" : "pkg:maven/org.springframework.boot/spring-boot-starter-data-jpa@4.0.9?type=jar",
+      "modified" : false,
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://spring.io"
+        },
+        {
+          "type" : "issue-tracker",
+          "url" : "https://github.com/spring-projects/spring-boot/issues"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/spring-projects/spring-boot"
+        }
+      ],
+      "properties" : [
+        {
+          "name" : "cdx:maven:package:test",
+          "value" : "false"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/org.springframework.boot/spring-boot-starter-flyway@4.0.9?type=jar",
+      "publisher" : "VMware, Inc.",
+      "group" : "org.springframework.boot",
+      "name" : "spring-boot-starter-flyway",
+      "version" : "4.0.9",
+      "description" : "Starter for using Flyway database migrations",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "ecf87d7520100a7b3ff83807f0a99a37"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "723becfb64e6a190593c21942db25624d129923d"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "b367bbaacdacf8ea7b7b4868767ea227f67ceaf5ab2dc25944ae027eebb53b62"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "3e63f2876539f514b5a2e44f131d6bdbd364ff6153e9def5cbef96358c6c19038ed4fa16dbebd9b6bcf1832737cc50572bfd3762145fc42b1d9d5f973a14220b"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "cca0dbd40b3ebe4813609e2536623753ed19dc272e02eeb566994959e87a40a8"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "9f3292104fb61b0fd5ada424bd4f8c1a0a5261e101f47b79c159522d37740a54bc8b67d7fe1c55db671ae586f69ef072fd9b0e199ab00b7fcf856c3ff4927c5a"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "b5536dfa3836e41fe4c54482e23f698d929b332f52c49ff784d04e3ee82636eb8dde16809491e93acc7be663c965edcb"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "87d99d0d91f10a854e6fca978dabd96afe5363b3f78efa8ff367a97c3d4d8e9c082e7813fd8dbd78282d4fd582c582cb"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.springframework.boot/spring-boot-starter-flyway@4.0.9?type=jar",
       "modified" : false,
       "externalReferences" : [
         {
@@ -6020,6 +6348,150 @@
     },
     {
       "type" : "library",
+      "bom-ref" : "pkg:maven/org.springframework.security/spring-security-oauth2-core@7.0.8?type=jar",
+      "publisher" : "Pivotal Software, Inc.",
+      "group" : "org.springframework.security",
+      "name" : "spring-security-oauth2-core",
+      "version" : "7.0.8",
+      "description" : "Spring Security",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "d69888ac374345400e578cae14544a80"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "e84cbadec54e362e60589d253684ca0873940ef3"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "12b5a1f09f8ee158e55a4bc76f3461adf7dd46377caa7ced901a8b9514b88e1d"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "66ef024fe3e07422f04e3e088734d239140a33b195e299feaead99d8430df3588b0d1a7ba2926eea0f5c0dc7492f234c518622ccace6f4f47d61bd0bfa7de198"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "b7c38c363a40e16ebb0d5aaa4a5e4c2eeec9c1e45025211a6729bbf34ba840af"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "e04fc2698538b2723ee2cff0917abc61470118c4f42ab0a61b93849ad216fdab56adc3f500f4d8cc30713fa2421aaec00c9b0780db8dae0974e0371e9fdfe590"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "ce43f8dcb97e272da19d2558c8cbb8e21dceadd951cfc0d4f145aad4b8db8d99a2dbdce616bdf6c04ae493a789668673"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "ae7bcbb4e3b708d30fece931fce113f42593e162ce384bbdf1d6cc9c4223c73d722616dcf7d366d36d1e59b56eac0354"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.springframework.security/spring-security-oauth2-core@7.0.8?type=jar",
+      "modified" : false,
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://spring.io"
+        },
+        {
+          "type" : "issue-tracker",
+          "url" : "https://github.com/spring-projects/spring-security/issues"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/spring-projects/spring-security"
+        }
+      ],
+      "properties" : [
+        {
+          "name" : "cdx:maven:package:test",
+          "value" : "false"
+        }
+      ]
+    },
+    {
+      "type" : "library",
+      "bom-ref" : "pkg:maven/org.springframework.security/spring-security-oauth2-jose@7.0.8?type=jar",
+      "publisher" : "Pivotal Software, Inc.",
+      "group" : "org.springframework.security",
+      "name" : "spring-security-oauth2-jose",
+      "version" : "7.0.8",
+      "description" : "Spring Security",
+      "hashes" : [
+        {
+          "alg" : "MD5",
+          "content" : "183fb58506d74b70aedb6c5e86de480f"
+        },
+        {
+          "alg" : "SHA-1",
+          "content" : "aa83e3316276d163ff0dda2fdfe0989ba70f4ad2"
+        },
+        {
+          "alg" : "SHA-256",
+          "content" : "feade9b43dc21fb794a1e9bd1f846e91f2f185caabf5a56ed7534d0450793316"
+        },
+        {
+          "alg" : "SHA-512",
+          "content" : "677cf66783ce6f18a6f1d3d78e5472f613b12c5987d7fef320708bef0e6bebfedee2f5581f9c2f7a0d96c77d020dfc005c7aaa2e50a6f490c7307066f9172338"
+        },
+        {
+          "alg" : "SHA3-256",
+          "content" : "358b250a61b854b4cd1bbc6bad9e9e6729928ebd0b927f2446e36f29852b7c6f"
+        },
+        {
+          "alg" : "SHA3-512",
+          "content" : "1dd0f98dc6535f4146773fa1442811fc420ee016e44165d7c39304bd267aa2a67255a7ed24de786cacecc628fd170df5fcdec1a3706c9ffbd2b3e17f319b2949"
+        },
+        {
+          "alg" : "SHA-384",
+          "content" : "c521158c9a7e2baf912b76b792ebfd1d92013658c67b8381414c53b36e934579347368086aa53490153185636109c751"
+        },
+        {
+          "alg" : "SHA3-384",
+          "content" : "9ed4b8e26787cd4da01eb5917d910d0d11f454a1f143e3c5b7d1d3329827d2b144cb12175607c1b106909aa2024596b7"
+        }
+      ],
+      "licenses" : [
+        {
+          "license" : {
+            "id" : "Apache-2.0"
+          }
+        }
+      ],
+      "purl" : "pkg:maven/org.springframework.security/spring-security-oauth2-jose@7.0.8?type=jar",
+      "modified" : false,
+      "externalReferences" : [
+        {
+          "type" : "website",
+          "url" : "https://spring.io"
+        },
+        {
+          "type" : "issue-tracker",
+          "url" : "https://github.com/spring-projects/spring-security/issues"
+        },
+        {
+          "type" : "vcs",
+          "url" : "https://github.com/spring-projects/spring-security"
+        }
+      ],
+      "properties" : [
+        {
+          "name" : "cdx:maven:package:test",
+          "value" : "false"
+        }
+      ]
+    },
+    {
+      "type" : "library",
       "bom-ref" : "pkg:maven/org.springframework.security/spring-security-web@7.0.8?type=jar",
       "publisher" : "Pivotal Software, Inc.",
       "group" : "org.springframework.security",
@@ -6884,43 +7356,43 @@
     },
     {
       "type" : "library",
-      "bom-ref" : "pkg:maven/org.webjars/swagger-ui@5.30.1?type=jar",
+      "bom-ref" : "pkg:maven/org.webjars/swagger-ui@5.34.1?type=jar",
       "group" : "org.webjars",
       "name" : "swagger-ui",
-      "version" : "5.30.1",
+      "version" : "5.34.1",
       "description" : "WebJar for Swagger UI",
       "hashes" : [
         {
           "alg" : "MD5",
-          "content" : "06497c85643137b043cfe558f9749132"
+          "content" : "186703041f307957a48420b895d7ff2d"
         },
         {
           "alg" : "SHA-1",
-          "content" : "6501a58d558970f16895659f2edac8173fa9c32e"
+          "content" : "84bd35757e584574f6b1b7e57c5998b817017b4b"
         },
         {
           "alg" : "SHA-256",
-          "content" : "13f27a9da605821b17797ec96d9f64c7bf4fb7b1ddf7d1b0afd73d9f4f856970"
+          "content" : "b57f6379a9498c94160d5fd413984757b04d1683ac757d7ba0b6d9b4ba0daee2"
         },
         {
           "alg" : "SHA-512",
-          "content" : "7f2b6d155610d6fc64fcd4548c29f7feac55e826f8d04dfac1150799c71dab80e95221a6d03804b44009a91181134c276132d2a19ed1ffbbb3c5c722aaba3e80"
+          "content" : "0381690cb6610ffe86d58025bc4fa32d7a22c7a61d83ff35a57f45c9bf0f66f12b624395dbd90dde4d1c952a0dea906540f0c3b08c0179c71c32482997c02715"
         },
         {
           "alg" : "SHA3-256",
-          "content" : "f4bea3e4912d32da087e21f866d1460f8ad8736393ccc02abf1cd314d94ba13b"
+          "content" : "82a62e6dd013d136f5a9eb02c07950dfddf98af45cfe4fb127c44acfeffd39f0"
         },
         {
           "alg" : "SHA3-512",
-          "content" : "78b14fcd980c43cf8d6d16c9ac925121fe2efc91e72003b636fadc3f4197f5ae0760017c96f5f943f9df84b062146e17d4e145883732bb4d6693b756880b2d95"
+          "content" : "43e053975fc2e341e44acf12c7be08de30212fec1fcefdb857581ad984a8f895d68f5030c983c31ad1d5b8405f5a441f26718170896d1a3b2baed899f67d3a82"
         },
         {
           "alg" : "SHA-384",
-          "content" : "b9dddbc87cfa00e8b50dc9c55dc74a1c352277e8c496c4209e85162e264da98e7ce3d9446ebdcfe34634228f1e416089"
+          "content" : "ccb72cba95325fc1e3bff5c878171f5b58e7e79a22a54eed57f4df1e8f0558f9c2f332befaf51b599a785b6e44bfef3a"
         },
         {
           "alg" : "SHA3-384",
-          "content" : "4d6d096d9e90640f432c19e40b9602a3887f8f97a29f75226dbdd59fa5c2fff23b742c278808928f17909e97cbcc00ce"
+          "content" : "3b55dc56e70a71637bc0f66a934e24af6aa127c4227375cb1a998367bfeb5b8cd804cd29375fe06a00b83dab0984104e"
         }
       ],
       "licenses" : [
@@ -6931,7 +7403,7 @@
           }
         }
       ],
-      "purl" : "pkg:maven/org.webjars/swagger-ui@5.30.1?type=jar",
+      "purl" : "pkg:maven/org.webjars/swagger-ui@5.34.1?type=jar",
       "modified" : false,
       "externalReferences" : [
         {
@@ -7277,14 +7749,18 @@
       "ref" : "pkg:maven/com.example/CarteiraInvestimento@0.0.1-SNAPSHOT?project_path=%3A",
       "dependsOn" : [
         "pkg:maven/com.h2database/h2@2.4.240?type=jar",
+        "pkg:maven/org.flywaydb/flyway-database-postgresql@11.14.1?type=jar",
         "pkg:maven/org.postgresql/postgresql@42.7.14?type=jar",
         "pkg:maven/org.projectlombok/lombok@1.18.48?type=jar",
         "pkg:maven/org.springdoc/springdoc-openapi-starter-webmvc-ui@3.0.0?type=jar",
         "pkg:maven/org.springframework.boot/spring-boot-h2console@4.0.9?type=jar",
         "pkg:maven/org.springframework.boot/spring-boot-starter-data-jpa@4.0.9?type=jar",
+        "pkg:maven/org.springframework.boot/spring-boot-starter-flyway@4.0.9?type=jar",
         "pkg:maven/org.springframework.boot/spring-boot-starter-security@4.0.9?type=jar",
         "pkg:maven/org.springframework.boot/spring-boot-starter-validation@4.0.9?type=jar",
-        "pkg:maven/org.springframework.boot/spring-boot-starter-webmvc@4.0.9?type=jar"
+        "pkg:maven/org.springframework.boot/spring-boot-starter-webmvc@4.0.9?type=jar",
+        "pkg:maven/org.springframework.security/spring-security-oauth2-jose@7.0.8?type=jar",
+        "pkg:maven/org.webjars/swagger-ui@5.34.1?type=jar"
       ]
     },
     {
@@ -7337,6 +7813,10 @@
     },
     {
       "ref" : "pkg:maven/com.h2database/h2@2.4.240?type=jar",
+      "dependsOn" : [ ]
+    },
+    {
+      "ref" : "pkg:maven/com.nimbusds/nimbus-jose-jwt@10.4?type=jar",
       "dependsOn" : [ ]
     },
     {
@@ -7485,6 +7965,18 @@
       ]
     },
     {
+      "ref" : "pkg:maven/org.flywaydb/flyway-core@11.14.1?type=jar",
+      "dependsOn" : [
+        "pkg:maven/com.fasterxml.jackson.core/jackson-databind@2.21.7?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/org.flywaydb/flyway-database-postgresql@11.14.1?type=jar",
+      "dependsOn" : [
+        "pkg:maven/org.flywaydb/flyway-core@11.14.1?type=jar"
+      ]
+    },
+    {
       "ref" : "pkg:maven/org.glassfish.jaxb/jaxb-core@4.0.9?type=jar",
       "dependsOn" : [
         "pkg:maven/com.sun.istack/istack-commons-runtime@4.1.2?type=jar",
@@ -7600,7 +8092,7 @@
       "ref" : "pkg:maven/org.springdoc/springdoc-openapi-starter-webmvc-ui@3.0.0?type=jar",
       "dependsOn" : [
         "pkg:maven/org.springdoc/springdoc-openapi-starter-webmvc-api@3.0.0?type=jar",
-        "pkg:maven/org.webjars/swagger-ui@5.30.1?type=jar",
+        "pkg:maven/org.webjars/swagger-ui@5.34.1?type=jar",
         "pkg:maven/org.webjars/webjars-locator-lite@1.1.5?type=jar"
       ]
     },
@@ -7625,6 +8117,14 @@
         "pkg:maven/org.springframework.boot/spring-boot-hibernate@4.0.9?type=jar",
         "pkg:maven/org.springframework.data/spring-data-jpa@4.0.8?type=jar",
         "pkg:maven/org.springframework/spring-aspects@7.0.10?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/org.springframework.boot/spring-boot-flyway@4.0.9?type=jar",
+      "dependsOn" : [
+        "pkg:maven/org.flywaydb/flyway-core@11.14.1?type=jar",
+        "pkg:maven/org.springframework.boot/spring-boot-jdbc@4.0.9?type=jar",
+        "pkg:maven/org.springframework.boot/spring-boot@4.0.9?type=jar"
       ]
     },
     {
@@ -7706,6 +8206,15 @@
       "ref" : "pkg:maven/org.springframework.boot/spring-boot-starter-data-jpa@4.0.9?type=jar",
       "dependsOn" : [
         "pkg:maven/org.springframework.boot/spring-boot-data-jpa@4.0.9?type=jar",
+        "pkg:maven/org.springframework.boot/spring-boot-jdbc@4.0.9?type=jar",
+        "pkg:maven/org.springframework.boot/spring-boot-starter-jdbc@4.0.9?type=jar",
+        "pkg:maven/org.springframework.boot/spring-boot-starter@4.0.9?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/org.springframework.boot/spring-boot-starter-flyway@4.0.9?type=jar",
+      "dependsOn" : [
+        "pkg:maven/org.springframework.boot/spring-boot-flyway@4.0.9?type=jar",
         "pkg:maven/org.springframework.boot/spring-boot-jdbc@4.0.9?type=jar",
         "pkg:maven/org.springframework.boot/spring-boot-starter-jdbc@4.0.9?type=jar",
         "pkg:maven/org.springframework.boot/spring-boot-starter@4.0.9?type=jar"
@@ -7884,6 +8393,23 @@
       "dependsOn" : [ ]
     },
     {
+      "ref" : "pkg:maven/org.springframework.security/spring-security-oauth2-core@7.0.8?type=jar",
+      "dependsOn" : [
+        "pkg:maven/org.springframework.security/spring-security-core@7.0.8?type=jar",
+        "pkg:maven/org.springframework/spring-core@7.0.10?type=jar",
+        "pkg:maven/org.springframework/spring-web@7.0.10?type=jar"
+      ]
+    },
+    {
+      "ref" : "pkg:maven/org.springframework.security/spring-security-oauth2-jose@7.0.8?type=jar",
+      "dependsOn" : [
+        "pkg:maven/com.nimbusds/nimbus-jose-jwt@10.4?type=jar",
+        "pkg:maven/org.springframework.security/spring-security-core@7.0.8?type=jar",
+        "pkg:maven/org.springframework.security/spring-security-oauth2-core@7.0.8?type=jar",
+        "pkg:maven/org.springframework/spring-core@7.0.10?type=jar"
+      ]
+    },
+    {
       "ref" : "pkg:maven/org.springframework.security/spring-security-web@7.0.8?type=jar",
       "dependsOn" : [
         "pkg:maven/org.springframework.security/spring-security-core@7.0.8?type=jar",
@@ -7981,7 +8507,7 @@
       ]
     },
     {
-      "ref" : "pkg:maven/org.webjars/swagger-ui@5.30.1?type=jar",
+      "ref" : "pkg:maven/org.webjars/swagger-ui@5.34.1?type=jar",
       "dependsOn" : [ ]
     },
     {

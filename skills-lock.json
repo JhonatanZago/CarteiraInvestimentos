@@ -1,0 +1,37 @@
+{
+  "skills": {
+    "gpt-taste": {
+      "commit": "843c8dd4d18ccff0d5a9cd4b0b71d7dbf7278293",
+      "computedHash": "f0eefce6ce80f76a3645e0ad4cecfd45ef185fed1311e45b1b467d3fedc7bf52",
+      "installMode": "copy",
+      "skillPath": "skills/gpt-tasteskill/SKILL.md",
+      "source": "VibeWithClaude/FrontEnd-Web-Design-Taste-skill",
+      "sourceType": "github"
+    },
+    "image-to-code": {
+      "commit": "843c8dd4d18ccff0d5a9cd4b0b71d7dbf7278293",
+      "computedHash": "95eb38f750f046fafe47f4c053f2a075ed07f2ae1925774a6f435c81f503fba8",
+      "installMode": "copy",
+      "skillPath": "skills/image-to-code-skill/SKILL.md",
+      "source": "VibeWithClaude/FrontEnd-Web-Design-Taste-skill",
+      "sourceType": "github"
+    },
+    "playwright-interactive": {
+      "commit": "49f948faa9258a0c61caceaf225e179651397431",
+      "computedHash": "a45c76fddc77f2153cce237542fe29da65eb5b9348ec871c59306f34196e7838",
+      "installMode": "copy",
+      "skillPath": "skills/.curated/playwright-interactive/SKILL.md",
+      "source": "openai/skills",
+      "sourceType": "github"
+    },
+    "redesign-existing-projects": {
+      "commit": "843c8dd4d18ccff0d5a9cd4b0b71d7dbf7278293",
+      "computedHash": "a462c359ad5d5d2d96d18f9c1d2abefdf08318a1ec78f7852660d51ae098be4f",
+      "installMode": "copy",
+      "skillPath": "skills/redesign-skill/SKILL.md",
+      "source": "VibeWithClaude/FrontEnd-Web-Design-Taste-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

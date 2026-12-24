@@ -17,6 +17,7 @@ import {
   Posicao,
 } from '../core/api/api.models';
 import { NotificationService } from '../core/feedback/notification.service';
+import { AuthService } from '../core/auth/auth.service';
 import {
   ConfirmDialogComponent,
   EmptyStateComponent,
@@ -24,6 +25,7 @@ import {
 } from '../shared/feedback.component';
 import { AssetLogoComponent } from '../shared/asset-logo.component';
 import { BrokerLogoComponent } from '../shared/broker-logo.component';
+import { formatDate } from '../shared/date-format.util';
 import { formatMoney as money } from '../shared/money.util';
 
 
@@ -45,7 +47,7 @@ type TipoPreco = 'COTACAO_ATUAL' | 'PRECO_INFORMADO';
         (keyup.enter)="lookup(cnpj.value)"
       />
     </header>
-    <section class="panel broker-form-card">
+    @if (auth.user()?.perfil === 'ADMIN') { <section class="panel broker-form-card">
       <form class="broker-form-grid" [formGroup]="form" (ngSubmit)="save()">
         <label class="form-field"><span class="field-label">CNPJ</span><input formControlName="cnpj" placeholder="00.000.000/0000-00" aria-label="CNPJ" inputmode="numeric" /><small class="help-text">Informe o CNPJ da instituição.</small></label>
         <label class="form-field"><span class="field-label">CEP</span><input formControlName="cep" placeholder="00000-000" inputmode="numeric" aria-label="CEP" /><small class="help-text help-placeholder" aria-hidden="true">&nbsp;</small></label>
@@ -56,7 +58,7 @@ type TipoPreco = 'COTACAO_ATUAL' | 'PRECO_INFORMADO';
         </button>
       </form>
       @if (error()) { <p role="alert" class="notice error">{{ error() }}</p> }
-    </section>
+    </section> }
     @if (loading()) {
       <app-loading />
     } @else if (!items().length) {
@@ -75,12 +77,12 @@ type TipoPreco = 'COTACAO_ATUAL' | 'PRECO_INFORMADO';
           </thead>
           <tbody>
             @for (item of items(); track item.id) {
-              <tr>
+              <tr tabindex="0">
                 <td><span class="entity-id-badge" [attr.title]="'Identificador interno: ' + item.id">#{{ item.id }}</span></td>
                 <td><div class="broker-identity"><app-broker-logo [cnpj]="item.cnpj" [name]="item.nomeFantasia || item.razaoSocial" [logoUrl]="item.logoUrl" [size]="44" /><span><strong>{{ item.nomeFantasia || item.razaoSocial }}</strong><small>{{ item.razaoSocial }}</small><small>{{ item.cidade }}{{ item.uf ? '/' + item.uf : '' }}</small></span></div></td>
                 <td>{{ item.cnpj }}</td>
                 <td><span class="status-badge">{{ item.statusValidacao || (item.validadaMercadoFinanceiro ? 'VALIDADA' : 'AGUARDANDO_VALIDACAO') }}</span><small>{{ item.motivoValidacao }}</small></td>
-                <td><button type="button" (click)="revalidate(item)" [disabled]="revalidating() === item.id || deleting()">{{ revalidating() === item.id ? 'Validando…' : 'Validar novamente' }}</button><button type="button" class="danger" (click)="confirmDelete(item)" [disabled]="deleting()">Excluir</button></td>
+                <td>@if (auth.user()?.perfil === 'ADMIN') { <button type="button" (click)="revalidate(item)" [disabled]="revalidating() === item.id || deleting()">{{ revalidating() === item.id ? 'Validando…' : 'Validar novamente' }}</button><button type="button" class="danger" (click)="confirmDelete(item)" [disabled]="deleting()">Excluir</button> } @else { <span class="muted">Consulta</span> }</td>
               </tr>
             }
           </tbody>
@@ -91,6 +93,7 @@ type TipoPreco = 'COTACAO_ATUAL' | 'PRECO_INFORMADO';
 })
 export class CorretorasPage {
   private readonly api = inject(CorretorasApiService);
+  readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
   private readonly notice = inject(NotificationService);
   readonly items = signal<Corretora[]>([]);
@@ -109,6 +112,7 @@ export class CorretorasPage {
     this.load();
   }
   revalidate(item: Corretora): void {
+    if (this.auth.user()?.perfil !== 'ADMIN') return;
     this.revalidating.set(item.id);
     this.api.revalidate(item.id).pipe(finalize(() => this.revalidating.set(null))).subscribe(updated => {
       this.items.update(items => items.map(current => current.id === updated.id ? updated : current));
@@ -116,6 +120,7 @@ export class CorretorasPage {
     });
   }
   confirmDelete(item: Corretora): void {
+    if (this.auth.user()?.perfil !== 'ADMIN') return;
     const nome = item.nomeFantasia || item.razaoSocial;
     if (!window.confirm(`Deseja excluir ${nome}? Esta ação não poderá ser desfeita.`) || this.deleting()) return;
     this.deleting.set(true);
@@ -171,7 +176,7 @@ export class CorretorasPage {
         (keyup.enter)="lookup(tickerLookup.value)"
       />
     </header>
-    <section class="panel asset-form-card">
+    @if (auth.user()?.perfil === 'ADMIN') { <section class="panel asset-form-card">
       <form class="asset-form-grid" [formGroup]="form" (ngSubmit)="save()">
         <label>Ticker<input formControlName="ticker" placeholder="Ex.: PETR4" aria-label="Ticker" /></label><small class="help-text">Código de negociação do ativo na bolsa.</small><select
           formControlName="countryCode"
@@ -185,7 +190,7 @@ export class CorretorasPage {
         </button>
       </form>
       @if (error()) { <p role="alert" class="notice error">{{ error() }}</p> }
-    </section>
+    </section> }
     @if (loading()) {
       <app-loading />
     } @else if (!items().length) {
@@ -204,7 +209,7 @@ export class CorretorasPage {
           </thead>
           <tbody>
             @for (item of items(); track item.id) {
-              <tr>
+              <tr tabindex="0">
                 <td><span class="entity-id-badge" [attr.title]="'Identificador interno: ' + item.id">#{{ item.id }}</span></td>
                 <td>
                   <a class="ticker-badge" [routerLink]="['/historico', item.id]"><app-asset-logo [ticker]="item.ticker" [companyName]="item.nomeEmpresa" [logoUrl]="item.logoUrl" [size]="32" />{{ item.ticker.trim().toUpperCase() }}</a>
@@ -212,7 +217,9 @@ export class CorretorasPage {
                 <td>{{ item.nomeEmpresa }}</td>
                 <td>{{ money(item.cotacaoAtual, item.moeda) }}</td>
                 <td>
+                  @if (auth.user()?.perfil === 'ADMIN') {
                   <button
+                    type="button"
                     class="secondary"
                     [disabled]="refreshing() === item.id"
                     (click)="refresh(item)"
@@ -221,6 +228,7 @@ export class CorretorasPage {
                   </button>
                   <button class="danger" type="button" [disabled]="deleting()" [attr.title]="'Excluir ativo'" [attr.aria-label]="'Excluir ativo ' + item.ticker" (click)="requestDelete(item)">Excluir</button>
                   <button class="secondary" type="button" [disabled]="revalidating() === item.id" (click)="revalidate(item)">{{ revalidating() === item.id ? 'Validando…' : 'Validar mercado' }}</button>
+                  } @else { <span class="muted">Consulta</span> }
                 </td>
               </tr>
             }
@@ -235,6 +243,7 @@ export class AcoesPage {
   private readonly api = inject(AcoesApiService);
   private readonly fb = inject(FormBuilder);
   private readonly notice = inject(NotificationService);
+  readonly auth = inject(AuthService);
   readonly money = money;
   readonly items = signal<Acao[]>([]);
   readonly loading = signal(true);
@@ -358,7 +367,7 @@ export class AcoesPage {
             @if (selectedAcao(); as acao) {
               <section class="asset-quote-card">
                 <div class="asset-quote-identity"><app-asset-logo [ticker]="acao.ticker" [companyName]="acao.nomeEmpresa" [logoUrl]="acao.logoUrl" [size]="40" /><span><small>Ticker</small><strong>{{ acao.ticker.trim().toUpperCase() }}</strong></span></div><div><small>Empresa</small><strong>{{ acao.nomeEmpresa }}</strong></div><div><small>Mercado</small><strong>{{ acao.mercado }}</strong></div>
-            @if (cotacaoDisponivel()) {<div><small>Cotação atual</small><strong>{{ money(acao.cotacaoAtual!, acao.moeda) }}</strong></div><div><small>Atualização</small><strong>{{ acao.dataHoraCotacao || 'data indisponível' }}</strong></div>} @else {<div class="asset-quote-unavailable">Cotação atual indisponível. Não foi possível calcular o valor atual.</div>}
+            @if (cotacaoDisponivel()) {<div><small>Cotação atual</small><strong>{{ money(acao.cotacaoAtual!, acao.moeda) }}</strong></div><div><small>Atualização</small><strong>{{ formatDate(acao.dataHoraCotacao, true) }}</strong></div>} @else {<div class="asset-quote-unavailable">Cotação atual indisponível. Não foi possível calcular o valor atual.</div>}
               </section>
               @if (cotacaoDesatualizada()) {<p class="notice warning">A cotação pode estar desatualizada.</p>}
             }
@@ -392,7 +401,7 @@ export class AcoesPage {
               </thead>
               <tbody>
                 @for (position of positions(); track position.id) {
-                  <tr>
+                  <tr tabindex="0">
                     <td class="asset-column"><div class="asset-cell"><app-asset-logo [ticker]="position.ticker" [companyName]="position.nomeEmpresa" [logoUrl]="position.logoUrl" [size]="40" /><span><strong class="asset-ticker">{{ position.ticker.trim().toUpperCase() }}</strong><small class="asset-company-name">{{ position.nomeEmpresa }}</small></span></div></td>
                     <td class="numeric-cell quantity-cell">{{ position.quantidade }}</td>
                     <td class="numeric-cell">{{ money(position.precoMedio, position.moeda) }}</td>
@@ -436,6 +445,7 @@ export class AcoesPage {
   </section>`,
 })
 export class CarteirasPage {
+  readonly formatDate = formatDate;
   private readonly api = inject(CarteirasApiService);
   private readonly acoesApi = inject(AcoesApiService);
   private readonly corretorasApi = inject(CorretorasApiService);
@@ -665,7 +675,7 @@ export class CarteirasPage {
             <div
               class="bar"
               [style.height.%]="height(item.valor)"
-              [title]="item.dataHoraCotacao + ': ' + item.valor"
+              [title]="formatDate(item.dataHoraCotacao, true) + ': ' + item.valor"
             ></div>
           }
         </div>
@@ -679,8 +689,8 @@ export class CarteirasPage {
           </thead>
           <tbody>
             @for (item of items(); track item.id) {
-              <tr>
-                <td>{{ item.dataHoraCotacao }}</td>
+              <tr tabindex="0">
+                <td>{{ formatDate(item.dataHoraCotacao, true) }}</td>
                 <td>{{ money(item.valor) }}</td>
                 <td>{{ item.fonte }}</td>
               </tr>
@@ -692,6 +702,7 @@ export class CarteirasPage {
   </section>`,
 })
 export class HistoricoPage {
+  readonly formatDate = formatDate;
   private readonly api = inject(AcoesApiService);
   private readonly fb = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
@@ -766,7 +777,7 @@ export class HistoricoPage {
       </section>
       <section class="panel">
         <h2>Composição ({{ dashboard.quantidadeAtivos }} ativos)</h2>
-        <p class="muted">Última atualização: {{ dashboard.ultimaAtualizacao ?? 'indisponível' }}</p>
+        <p class="muted">Última atualização: {{ formatDate(dashboard.ultimaAtualizacao, true) }}</p>
         @if (!dashboard.composicao.length) {
           <app-empty-state title="Carteira sem posições" />
         } @else {
@@ -781,7 +792,7 @@ export class HistoricoPage {
             </thead>
             <tbody>
               @for (item of dashboard.composicao; track item.posicaoId) {
-                <tr>
+                <tr tabindex="0">
                   <td>{{ item.ticker }}</td>
                   <td>{{ money(item.valorInvestido) }}</td>
                   <td>{{ money(item.valorAtual) }}</td>
@@ -803,6 +814,7 @@ export class HistoricoPage {
   </section>`,
 })
 export class DashboardPage {
+  readonly formatDate = formatDate;
   private readonly api = inject(DashboardApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);

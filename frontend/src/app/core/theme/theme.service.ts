@@ -3,7 +3,7 @@ import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core
 
 export type AppTheme = 'light' | 'dark';
 
-const STORAGE_KEY = 'carteira-investimento-theme';
+const STORAGE_KEY = 'carteira-investimento-theme-v2';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
@@ -26,10 +26,10 @@ export class ThemeService {
   }
 
   private initialTheme(): AppTheme {
-    if (!this.isBrowser) return 'light';
+    if (!this.isBrowser) return 'dark';
     const savedTheme = localStorage.getItem(STORAGE_KEY);
     if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme;
-    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return 'dark';
   }
 
   private applyTheme(theme: AppTheme): void {

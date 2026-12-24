@@ -51,6 +51,14 @@ export interface CorretoraCreateRequest {
   complemento?: string;
 }
 
+export interface CorretoraUpdateRequest {
+  numero: string;
+  complemento?: string;
+  email?: string;
+  telefone?: string;
+  website?: string;
+}
+
 export interface Acao {
   id: number;
   ticker: string;

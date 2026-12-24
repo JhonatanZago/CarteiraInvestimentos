@@ -152,6 +152,7 @@
 - [x] Document architecture, usage, financial formatting, accessibility and known limitations.
 - [x] Run full Vitest, React build, OpenSpec strict and Chromium regression evidence for the dev-only demo.
 - [ ] Complete authenticated production visual validation; not part of this consolidation stage.
+<<<<<<< HEAD
 
 ## Etapa 04.1 - productive dashboard structure and financial indicators
 
@@ -164,3 +165,5 @@
 - [x] Run the React build and full Vitest suite.
 - [ ] Run authenticated Chromium validation for both themes and all required viewports.
 - [ ] Run strict OpenSpec validation and record the result in the stage evidence.
+=======
+>>>>>>> test/module-12-ci-validation

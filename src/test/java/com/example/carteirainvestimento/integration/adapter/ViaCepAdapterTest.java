@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
@@ -15,6 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 
 class ViaCepAdapterTest {
 
@@ -52,6 +54,20 @@ class ViaCepAdapterTest {
         server.reset();
         server.expect(requestTo("https://viacep.test/ws/01001000/json/"))
                 .andRespond(request -> { throw new ResourceAccessException("timeout"); });
+        assertThatThrownBy(() -> adapter.buscarPorCep("01001000"))
+                .isInstanceOf(ExternalIntegrationException.class);
+    }
+
+    @Test
+    void translatesNotFoundAndEmptyResponses() {
+        server.expect(requestTo("https://viacep.test/ws/01001000/json/"))
+                .andRespond(withStatus(HttpStatus.NOT_FOUND));
+        assertThatThrownBy(() -> adapter.buscarPorCep("01001000"))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+        server.reset();
+        server.expect(requestTo("https://viacep.test/ws/01001000/json/"))
+                .andRespond(withSuccess());
         assertThatThrownBy(() -> adapter.buscarPorCep("01001000"))
                 .isInstanceOf(ExternalIntegrationException.class);
     }

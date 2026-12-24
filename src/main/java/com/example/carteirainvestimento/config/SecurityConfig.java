@@ -16,6 +16,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,6 +28,7 @@ import org.springframework.security.web.header.writers.StaticHeadersWriter;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
@@ -51,6 +53,8 @@ public class SecurityConfig {
                     ).permitAll();
                     if (local) {
                         publicAuth.requestMatchers("/h2-console/**").permitAll();
+                    } else {
+                        publicAuth.requestMatchers("/h2-console/**").denyAll();
                     }
                     if (testPermitAll && environment.acceptsProfiles(Profiles.of("test"))) {
                         publicAuth.anyRequest().permitAll();
@@ -72,7 +76,7 @@ public class SecurityConfig {
                 })
                         .addHeaderWriter(new StaticHeadersWriter(
                                 "Content-Security-Policy",
-                                "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+                                "default-src 'self'; script-src 'self'; "
                                         + "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; "
                                         + "frame-ancestors 'none'; form-action 'self'"))
                         .addHeaderWriter(new StaticHeadersWriter(

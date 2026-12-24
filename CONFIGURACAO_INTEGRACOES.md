@@ -19,13 +19,13 @@ Reinicie o backend depois da alteração:
 
 O adaptador de cotação usa o endpoint `/api/v2/stocks/quote` do provedor para ações do mercado brasileiro. Cadastre uma ação, então chame `POST /api/v1/acoes/{id}/atualizar-cotacao` no Swagger para validar a chave sem expô-la.
 
-## Fonte americana opcional
+## Twelve Data — única fonte americana
 
 Quando houver uma chave compatível, configure também:
 
 ```properties
-ALPHA_VANTAGE_BASE_URL=https://www.alphavantage.co
-ALPHA_VANTAGE_API_KEY=cole_a_chave_aqui
+TWELVE_DATA_BASE_URL=https://api.twelvedata.com
+TWELVE_DATA_API_KEY=cole_a_chave_aqui
 ```
 
 Nunca publique o `.env`, tokens, cabeçalhos `Authorization` ou URLs com chaves embutidas.

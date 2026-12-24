@@ -1,0 +1,53 @@
+{
+  "info": {
+    "name": "CarteiraInvestimento - Auth e Administração",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" },
+    { "key": "userEmail", "value": "user@example.com" },
+    { "key": "adminEmail", "value": "admin@example.com" },
+    { "key": "password", "value": "" },
+    { "key": "userToken", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "brokerId", "value": "1" },
+    { "key": "brokerCnpj", "value": "00000000000000" },
+    { "key": "adminUserId", "value": "1" },
+    { "key": "otherUserPortfolioId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Autenticação JWT",
+      "item": [
+        { "name": "Login USER", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"senha\": \"{{password}}\",\n  \"manterConectado\": false\n}" }, "url": "{{baseUrl}}/api/v1/auth/login" }, "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('userToken', pm.response.json().accessToken);"] } }] },
+        { "name": "Login ADMIN", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"senha\": \"{{password}}\",\n  \"manterConectado\": false\n}" }, "url": "{{baseUrl}}/api/v1/auth/login" }, "event": [{ "listen": "test", "script": { "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('adminToken', pm.response.json().accessToken);"] } }] },
+        { "name": "Sem token - 401", "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/auth/me" } }
+      ]
+    },
+    {
+      "name": "Corretoras - RBAC",
+      "item": [
+        { "name": "USER consulta corretoras", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }], "url": "{{baseUrl}}/api/v1/corretoras?page=0&size=20" } },
+        { "name": "USER tenta cadastrar - 403", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"cnpj\": \"00000000000000\",\n  \"cep\": \"01001000\",\n  \"numero\": \"1\"\n}" }, "url": "{{baseUrl}}/api/v1/corretoras" } },
+        { "name": "ADMIN atualiza corretora", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"numero\": \"100\",\n  \"complemento\": \"Sala 2\",\n  \"email\": \"contato@example.com\",\n  \"telefone\": \"11999999999\",\n  \"website\": \"https://corretora.example\"\n}" }, "url": "{{baseUrl}}/api/v1/corretoras/{{brokerId}}" } },
+        { "name": "ADMIN revalida empresa", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/corretoras/{{brokerId}}/revalidacao-empresarial" } },
+        { "name": "ADMIN exclui corretora", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/corretoras/{{brokerId}}" } }
+      ]
+    },
+    {
+      "name": "Administração de usuários",
+      "item": [
+        { "name": "Listar usuários", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/admin/usuarios" } },
+        { "name": "Criar usuário", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nome\": \"Usuário de teste\",\n  \"email\": \"new-user@example.com\",\n  \"senha\": \"{{password}}\",\n  \"confirmacaoSenha\": \"{{password}}\"\n}" }, "url": "{{baseUrl}}/api/v1/admin/usuarios" } },
+        { "name": "Alterar senha", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"senha\": \"{{password}}\",\n  \"confirmacaoSenha\": \"{{password}}\"\n}" }, "url": "{{baseUrl}}/api/v1/admin/usuarios/{{adminUserId}}/senha" } },
+        { "name": "USER tenta administrar - 403", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }], "url": "{{baseUrl}}/api/v1/admin/usuarios" } }
+      ]
+    },
+    {
+      "name": "Isolamento",
+      "item": [
+        { "name": "ADMIN acessa carteira de outro usuário - 404", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }], "url": "{{baseUrl}}/api/v1/carteiras/{{otherUserPortfolioId}}" } }
+      ]
+    }
+  ]
+}

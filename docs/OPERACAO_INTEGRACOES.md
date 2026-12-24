@@ -7,8 +7,8 @@ Defina no `.env` da raiz (nunca no Angular e nunca no Git):
 ```properties
 BRAPI_BASE_URL=https://brapi.dev
 BRAPI_TOKEN=
-ALPHA_VANTAGE_BASE_URL=https://www.alphavantage.co
-ALPHA_VANTAGE_API_KEY=
+TWELVE_DATA_BASE_URL=https://api.twelvedata.com
+TWELVE_DATA_API_KEY=
 BRASIL_API_BASE_URL=https://brasilapi.com.br
 VIACEP_BASE_URL=https://viacep.com.br
 FINANCIAL_INSTITUTION_BASE_URL=https://www2.cvm.gov.br
@@ -26,8 +26,8 @@ credencial é compilada no frontend ou escrita em logs.
 - Banco Central SGS/PTAX (via adapter de indicadores): séries públicas em
   <https://www.bcb.gov.br/estabilidadefinanceira/sgs> e
   <https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata>.
-- Alpha Vantage: cotação internacional quando `ALPHA_VANTAGE_API_KEY` estiver
-  configurada, conforme <https://www.alphavantage.co/documentation/>.
+- Twelve Data: única fonte de cotações de ações dos EUA quando
+  `TWELVE_DATA_API_KEY` estiver configurada, conforme <https://twelvedata.com/docs>.
 - BrasilAPI e ViaCEP: validação cadastral e endereço, conforme a documentação
   pública de cada serviço.
 - CVM: consulta regulatória institucional. Ela não substitui validação

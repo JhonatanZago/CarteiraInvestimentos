@@ -6,7 +6,12 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "test:browser": "ng test --watch=false --headless=true",
+    "test:browser:headed": "ng test --watch=false --headless=false",
+    "test:coverage": "ng test --watch=false --coverage --headless=true",
+    "test:ci": "npm run test:coverage",
+    "coverage:open": "start coverage/index.html"
   },
   "private": true,
   "packageManager": "npm@12.0.2",
@@ -24,7 +29,10 @@
     "@angular/build": "22.2.6",
     "@angular/cli": "22.2.6",
     "@angular/compiler-cli": "22.2.5",
+    "@vitest/browser-playwright": "^4.1.12",
+    "@vitest/coverage-v8": "4.1.12",
     "jsdom": "^27.4.0",
+    "playwright": "^1.65.2",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
     "vitest": "4.1.12"

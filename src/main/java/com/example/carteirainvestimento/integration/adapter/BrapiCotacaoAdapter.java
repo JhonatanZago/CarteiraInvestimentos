@@ -16,10 +16,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Component
 public class BrapiCotacaoAdapter implements CotacaoAdapter {
+
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final RestClient client;
     private final String token;
@@ -73,6 +77,10 @@ public class BrapiCotacaoAdapter implements CotacaoAdapter {
                     logoHttps(logoUrl), FonteCotacao.BRAPI,
                     detectedMarket == Mercado.BRASIL ? "BR" : "US", exchange, quote.exchangeMic());
         } catch (RestClientException | HttpMessageConversionException exception) {
+            if (exception instanceof RestClientResponseException response
+                    && response.getStatusCode().is5xxServerError()) {
+                return buscarLegado(ticker);
+            }
             String reason = exception.getMessage() == null ? "" : exception.getMessage();
             if (reason.contains("502") || reason.contains("500") || reason.contains("503")) return buscarLegado(ticker);
             throw new ExternalIntegrationException("Falha ao consultar a BRAPI");
@@ -81,7 +89,8 @@ public class BrapiCotacaoAdapter implements CotacaoAdapter {
 
     private CotacaoConsulta buscarLegado(String ticker) {
         try {
-            JsonNode root = client.get().uri("/api/quote/" + ticker).retrieve().body(JsonNode.class);
+            String body = client.get().uri("/api/quote/" + ticker).retrieve().body(String.class);
+            JsonNode root = body == null ? null : OBJECT_MAPPER.readTree(body);
             JsonNode quote = root == null ? null : root.path("results").path(0);
             String symbol = quote == null ? null : quote.path("symbol").asText(null);
             String name = quote == null ? null : quote.path("longName").asText(null);
@@ -90,12 +99,19 @@ public class BrapiCotacaoAdapter implements CotacaoAdapter {
             OffsetDateTime time = quote != null && quote.path("regularMarketTime").isTextual() ? OffsetDateTime.parse(quote.path("regularMarketTime").asText()) : null;
             validarRespostaCompleta(symbol, name, currency, price, time);
             Moeda quoteCurrency = moeda(currency);
+            if (quoteCurrency != Moeda.BRL) {
+                throw new ExternalIntegrationException("BRAPI legacy endpoint returned a non-BRL quotation");
+            }
+            String exchangeMic = quote.path("exchangeMic").asText(null);
+            if (!StringUtils.hasText(exchangeMic)) {
+                throw new ExternalIntegrationException("BRAPI legacy quotation is missing exchange MIC");
+            }
             Mercado detectedMarket = quoteCurrency == Moeda.BRL ? Mercado.BRASIL : Mercado.EUA;
             String exchange = quote.path("exchangeName").asText(quote.path("exchange").asText(null));
             return new CotacaoConsulta(symbol, name, detectedMarket, quoteCurrency, price, time,
                     logoHttps(quote.path("logourl").asText(null)), FonteCotacao.BRAPI,
-                    detectedMarket == Mercado.BRASIL ? "BR" : "US", exchange, quote.path("exchangeMic").asText(null));
-        } catch (RuntimeException ex) {
+                    detectedMarket == Mercado.BRASIL ? "BR" : "US", exchange, exchangeMic);
+        } catch (Exception ex) {
             throw new ExternalIntegrationException("Falha ao consultar a BRAPI");
         }
     }

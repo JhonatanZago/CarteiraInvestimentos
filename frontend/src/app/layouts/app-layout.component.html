@@ -1,38 +1,33 @@
-<div class="app-shell">
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" routerLink="/visao-geral">Carteira<span>+</span></a>
-      <nav class="main-nav" aria-label="Navegação principal" [class.open]="menuOpen()">
-        <a routerLink="/visao-geral" routerLinkActive="active" [class.active]="isOverviewRoute()" [style.color]="isOverviewRoute() ? 'var(--accent-600)' : null" [style.font-weight]="isOverviewRoute() ? '800' : null" (click)="menuOpen.set(false)">Visão geral</a>
-        <a routerLink="/carteiras" routerLinkActive="active" (click)="menuOpen.set(false)">Carteiras</a>
-        <a routerLink="/acoes" routerLinkActive="active" (click)="menuOpen.set(false)">Ativos</a>
-        <a routerLink="/corretoras" routerLinkActive="active" (click)="menuOpen.set(false)">Corretoras</a>
-        <a routerLink="/vendas" routerLinkActive="active" (click)="menuOpen.set(false)">Vendas</a>
-      </nav>
+<div appSpotlight class="app-shell" [class.sidebar-collapsed]="sidebarCollapsed()" [class.mobile-open]="menuOpen()">
+  <aside class="sidebar" aria-label="Menu lateral">
+    <div class="sidebar-heading">
+      <a class="brand" routerLink="/visao-geral" aria-label="CarteiraInvestimento: visão geral"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="brand-copy"><strong>Carteira<span>Investimento</span></strong><small>Premium Wealth</small></span></a>
+      <button class="collapse-button" type="button" (click)="sidebarCollapsed.update(value => !value)" [attr.aria-label]="sidebarCollapsed() ? 'Expandir menu' : 'Recolher menu'" [attr.aria-expanded]="!sidebarCollapsed()">‹</button>
+      <button class="mobile-close" type="button" (click)="menuOpen.set(false)" aria-label="Fechar menu de navegação">×</button>
+    </div>
+    <nav class="main-nav" aria-label="Navegação principal">
+      @if (matchesNavigation('Visão geral Dashboard')) { <a routerLink="/visao-geral" [class.active]="isOverviewRoute()" (click)="menuOpen.set(false)" title="Visão geral"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v10h-6v-6H9v6H3z"/></svg></span><span class="nav-label">Dashboard</span></a> }
+      @if (matchesNavigation('Carteiras posições compras')) { <a routerLink="/carteiras" routerLinkActive="active" (click)="menuOpen.set(false)" title="Carteiras"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 9V6a2 2 0 0 1 2-2h13M15 13h6v4h-6a2 2 0 0 1 0-4z"/></svg></span><span class="nav-label">Carteiras</span></a> }
+      @if (matchesNavigation('Ativos ações')) { <a routerLink="/acoes" routerLinkActive="active" (click)="menuOpen.set(false)" title="Ativos"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V12h3v8M10 20V7h3v13M16 20V4h3v16M3 20h18"/></svg></span><span class="nav-label">Ativos</span></a> }
+      @if (matchesNavigation('Vendas operações')) { <a routerLink="/vendas" routerLinkActive="active" (click)="menuOpen.set(false)" title="Vendas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h16m-4-4 4 4-4 4M21 16H5m4-4-4 4 4 4"/></svg></span><span class="nav-label">Vendas</span></a> }
+      @if (matchesNavigation('Corretoras')) { <a routerLink="/corretoras" routerLinkActive="active" (click)="menuOpen.set(false)" title="Corretoras"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-5 9 5H3zm2 2v7m5-7v7m4-7v7m5-7v7M3 20h18"/></svg></span><span class="nav-label">Corretoras</span></a> }
+      @if (auth.user()?.perfil === 'ADMIN' && matchesNavigation('Administração usuários corretoras')) { <div class="nav-section">Administração</div><a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="menuOpen.set(false)" title="Administração"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2z"/></svg></span><span class="nav-label">Administração</span></a><button class="submenu-toggle" type="button" title="Gerenciar administração" (click)="adminOpen.update(value => !value)" [attr.aria-expanded]="adminOpen()" aria-controls="admin-submenu">Gerenciar <span aria-hidden="true">{{adminOpen() ? '⌃' : '⌄'}}</span></button>@if (adminOpen()) { <div id="admin-submenu" class="submenu"><a routerLink="/admin/usuarios" routerLinkActive="active" (click)="menuOpen.set(false)" title="Usuários"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2z"/></svg></span><span class="nav-label">Usuários</span></a><a routerLink="/admin/corretoras" routerLinkActive="active" (click)="menuOpen.set(false)" title="Corretoras administrativas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-5 9 5H3zm2 2v7m5-7v7m4-7v7m5-7v7M3 20h18"/></svg></span><span class="nav-label">Corretoras</span></a></div> } }
+    </nav>
+    <div class="sidebar-card"><span class="sidebar-chart" aria-hidden="true">⌁</span><strong>Evolua seus investimentos</strong><p>Acompanhe sua carteira e seus resultados em um só lugar.</p></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="topbar-inner">
+      <button class="menu-button" type="button" (click)="menuOpen.update(value=>!value)" [attr.aria-expanded]="menuOpen()" aria-label="Abrir menu de navegação">☰</button>
+      <div class="search-control"><label class="navigation-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Buscar ativo, carteira, corretora..." aria-label="Buscar ativo, carteira ou corretora" [value]="navigationSearch()" (input)="updateSearch($any($event.target).value)"></label>@if(navigationSearch().trim().length >= 2){<div class="search-results" role="region" aria-label="Resultados da busca">@if(searching()){<p role="status">Buscando…</p>}@else if(searchResults().length){@for(item of searchResults();track item.detail + item.label){<a [routerLink]="item.route" (click)="clearSearch()"><strong>{{item.label}}</strong><small>{{item.detail}}</small></a>}}@else{<p>{{searchUnavailable() ? 'Algumas fontes estão indisponíveis.' : 'Nenhum resultado encontrado.'}}</p>}@if(searchUnavailable() && searchResults().length){<p role="status">Algumas fontes estão indisponíveis.</p>}<small>Busca nas primeiras 100 entradas de cada categoria.</small></div>}</div>
+      <div class="header-indicators" aria-label="Mercado">@for(indicator of marketIndicators();track indicator.codigo){<div class="header-indicator"><span>{{indicator.codigo}}</span><strong>{{marketValue(indicator)}}</strong>@if(indicator.disponibilidade === 'AVAILABLE' && indicator.variacaoPercentual != null){<small [class.positive]="indicator.variacaoPercentual > 0" [class.negative]="indicator.variacaoPercentual < 0">{{indicator.variacaoPercentual > 0 ? '+' : ''}}{{indicator.variacaoPercentual.toLocaleString('pt-BR')}}%</small>}</div>}</div>
       <div class="topbar-actions">
         <button type="button" class="theme-toggle" (click)="themeService.toggleTheme()" [attr.aria-label]="themeService.isDark() ? 'Ativar tema claro' : 'Ativar tema escuro'">{{themeService.isDark()?'☀':'◐'}}</button>
-        <button class="menu-button" type="button" (click)="menuOpen.update(value=>!value)" [attr.aria-expanded]="menuOpen()" aria-label="Abrir menu de navegação">☰</button>
-        @if(auth.user();as user){
-          <div class="account-control">
-            <button type="button" class="avatar" (click)="toggleAccount();$event.stopPropagation()" aria-haspopup="menu" [attr.aria-expanded]="accountOpen()" aria-controls="account-menu">{{initials(user.nome,user.email)}}</button>
-            @if(accountOpen()){
-              <div id="account-menu" class="account-menu" role="menu">
-                <div class="account-summary"><strong>{{user.nome}}</strong><span>{{user.email}}</span><small>{{user.perfil}}</small></div>
-                <button type="button" role="menuitem" (click)="closeMenus()">Minha conta</button>
-                <button type="button" role="menuitem" (click)="switchAccount()">Trocar conta</button>
-                <hr>
-                <button type="button" role="menuitem" class="danger" (click)="switchAccount()">Sair da conta</button>
-              </div>
-            }
-          </div>
-        }
+        @if(auth.user();as user){<div class="account-control"><button type="button" class="account-trigger" (click)="toggleAccount();$event.stopPropagation()" aria-haspopup="menu" [attr.aria-expanded]="accountOpen()" aria-controls="account-menu"><span class="avatar">{{initials(user.nome,user.email)}}</span><span class="account-name"><strong>{{user.nome}}</strong><small>{{user.perfil === 'ADMIN' ? 'Administrador' : 'Investidor'}}</small></span><span aria-hidden="true">⌄</span></button>
+          @if(accountOpen()){<div id="account-menu" class="account-menu" role="menu"><div class="account-summary"><strong>{{user.nome}}</strong><span>{{user.email}}</span><small>{{user.perfil}}</small></div><button type="button" role="menuitem" (click)="switchAccount()">Trocar conta</button><button type="button" role="menuitem" class="danger" (click)="switchAccount()">Sair da conta</button></div>}
+        </div>}
       </div>
-    </div>
-  </header>
-  <main class="app-main"><div class="app-content-container"><router-outlet /></div></main>
+    </div></header>
+    <main class="app-main"><div class="app-content-container"><router-outlet /></div></main>
+  </div>
 </div>
-<section class="toasts" aria-live="polite">
-  @for(toast of notifications.notifications();track toast.id){
-    <button type="button" class="toast" [class]="toast.tone" (click)="notifications.dismiss(toast.id)">{{toast.message}}</button>
-  }
-</section>
+<section class="toasts" aria-live="polite">@for(toast of notifications.notifications();track toast.id){<button type="button" class="toast" [class]="toast.tone" (click)="notifications.dismiss(toast.id)">{{toast.message}}</button>}</section>
