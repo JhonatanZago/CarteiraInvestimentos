@@ -18,6 +18,7 @@ import './styles/financial-components.css';
 import './styles/controls.css';
 import './styles/tables.css';
 import './styles/feedback.css';
+import './styles/charts.css';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } });
 

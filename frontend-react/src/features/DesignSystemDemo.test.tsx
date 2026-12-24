@@ -10,7 +10,7 @@ describe('DesignSystemDemo', () => {
     render(<ThemeProvider><DesignSystemDemo /></ThemeProvider>);
     expect(screen.getByText('Fundação Sapphire')).toBeInTheDocument();
     expect(screen.getByText('Midnight Sapphire')).toBeInTheDocument();
-    expect(screen.getByText('+7,84%')).toBeInTheDocument();
+    expect(screen.getAllByText('+7,84%').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Rentabilidade acumulada')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Pearl/ }));
     expect(document.documentElement.dataset.theme).toBe('light');

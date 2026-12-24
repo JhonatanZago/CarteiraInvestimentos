@@ -5,10 +5,11 @@ import { ArrowUpRight, RefreshCw, Trash2 } from 'lucide-react';
 import { resourcesApi } from '../core/api/resources-api';
 import type { Acao, Carteira, Corretora, Posicao, Venda } from '../core/api/models';
 import { GlassTable, PremiumPage } from '../components/sapphire';
+import { formatFinancialValue } from '../components/financial';
 import { useAuth } from './auth/auth-session';
 
-const money = (v: number | null | undefined) => v == null ? '—' : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 const Page = ({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) => <PremiumPage title={title} subtitle={subtitle}>{children}</PremiumPage>;
+const money = formatFinancialValue;
 function State({ loading, error }: { loading: boolean; error: unknown }) { if (loading) return <div className="state-card shimmer">Carregando dados…</div>; if (error) return <div className="state-card error-state" role="alert">Não foi possível carregar os dados agora.</div>; return null; }
 const Table = ({ children }: { children: React.ReactNode }) => <GlassTable>{children}</GlassTable>;
 

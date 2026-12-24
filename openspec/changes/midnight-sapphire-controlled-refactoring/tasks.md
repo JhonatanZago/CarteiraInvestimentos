@@ -130,3 +130,25 @@
 - [x] Capture Midnight, Pearl and mobile evidence at the required viewports.
 - [x] Run Vitest, React build and strict OpenSpec validation.
 - [ ] Complete authenticated production visual validation; the dev-only validation does not replace it.
+
+## Etapa 03.6 - Sapphire Premium Chart System
+
+- [x] Audit the existing Recharts dependency, prior SVG trends and demo-only scope.
+- [x] Add reusable ChartContainer and line/area, benchmark, donut, divergent-bar, dividends and quote-history components.
+- [x] Add period filtering, interactive benchmark legend, donut selection, tooltip and semantic chart states.
+- [x] Expand the dev-only demonstration with clearly fictional chart data, sparklines and responsive arrangements.
+- [x] Add focused chart tests for period changes, semantic states and donut selection.
+- [x] Validate both themes at four Chromium viewports, including tooltip and interaction evidence.
+- [x] Run Vitest and React build.
+- [x] Run strict OpenSpec validation.
+- [ ] Complete authenticated production visual validation; charts remain demo-only in this stage.
+
+## Etapa 03.7 - final Sapphire design-system consolidation
+
+- [x] Audit components, tokens, themes, dependencies, fixtures and production boundaries from Etapas 03.1-03.6.
+- [x] Consolidate duplicated presentation formatters without changing financial calculations or contracts.
+- [x] Verify chart components accept typed data through props and remain independent of demo fixtures.
+- [x] Produce the production integration matrix and Dashboard Etapa 04 plan.
+- [x] Document architecture, usage, financial formatting, accessibility and known limitations.
+- [x] Run full Vitest, React build, OpenSpec strict and Chromium regression evidence for the dev-only demo.
+- [ ] Complete authenticated production visual validation; not part of this consolidation stage.

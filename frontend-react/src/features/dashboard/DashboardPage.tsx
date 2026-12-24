@@ -1,62 +1,36 @@
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeftRight, ArrowUpRight, BarChart3, CircleHelp, Coins, Expand, Gift, ShoppingCart, Goal, TrendingUp, Wallet, WalletCards } from 'lucide-react';
+import { ArrowLeftRight, ArrowUpRight, BarChart3, CircleHelp, Coins, Expand, Gift, ShoppingCart, TrendingUp, Wallet, WalletCards } from 'lucide-react';
 import { portfolioApi } from '../../core/api/portfolio-api';
 import type { ComposicaoCarteira, DashboardCarteira, IncomeSummary, PortfolioEvolutionPoint, Venda } from '../../core/api/models';
 import { EmptyState, ErrorState, LoadingState } from '../../components/States';
-import { WealthBentoSurface, WealthReflectiveCard } from '../../components/effects/WealthEffects';
+import { WealthBentoSurface } from '../../components/effects/WealthEffects';
+import { FeaturedMetricCard, MetricCard, type FinancialState, type FinancialTone } from '../../components/financial';
 import { useAuth } from '../auth/auth-session';
+import { formatFinancialValue, formatPercentage } from '../../components/financial';
 
-const money = (value: number | null | undefined) => value == null || !Number.isFinite(value) ? '—' : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 2 }).format(value);
+const money = (value: number | null | undefined) => formatFinancialValue(value);
 const compact = (value: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 0 }).format(value);
-const pct = (value: number | null | undefined) => value == null || !Number.isFinite(value) ? '—' : `${value >= 0 ? '+' : ''}${value.toFixed(2).replace('.', ',')}%`;
+const pct = (value: number | null | undefined) => formatPercentage(value);
 const date = (value: string) => new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(new Date(value));
 const COLORS = ['#5275ff', '#7c5ce6', '#b179ff', '#2cc6d7', '#c9d2e5'];
 
 function Panel({ children, className = '' }: { children: ReactNode; className?: string }) { return <WealthBentoSurface className={className}>{children}</WealthBentoSurface>; }
-type SparkTone = 'blue' | 'violet' | 'green';
-
-function Sparkline({ tone }: { tone: SparkTone }) {
-  const fillId = useId();
-  const line = 'M2 29 C18 25 20 14 31 21 S50 8 62 18 S80 22 92 10 S105 7 110 2';
-  return (
-    <svg className={`sparkline ${tone}`} viewBox="0 0 112 35" aria-hidden="true">
-      <defs>
-        <linearGradient id={fillId} x2="0" y2="1">
-          <stop stopColor="currentColor" stopOpacity=".37" />
-          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path className="sparkline-area" display="none" d={`${line} V35 H2 Z`} style={{ fill: `url(#${fillId})`, stroke: 'none' }} />
-      <path d={line} />
-    </svg>
-  );
-}
-
-function Metric({ icon, label, value, change, tone = 'positive', first = false, spark = 'blue' }: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-  change?: string;
-  tone?: 'positive' | 'negative';
-  first?: boolean;
-  spark?: SparkTone;
-}) {
-  return (
-    <WealthReflectiveCard className={first ? 'metric-primary' : ''}>
-      <span className="metric-icon" aria-hidden="true">{icon}</span>
-      <div className="metric-copy">
-        <small>{label}</small>
-        <strong data-direction={/^\+?-/.test(value) ? 'negative' : value.startsWith('+') ? 'positive' : undefined}>{value}</strong>
-        {change && <em className={tone}><span className="metric-direction">{tone === 'positive' ? '▲' : '▼'} </span>{change}</em>}
-      </div>
-      <Sparkline tone={spark} />
-    </WealthReflectiveCard>
-  );
-}
 function evolutionData(points: PortfolioEvolutionPoint[] | undefined) { return points?.map((point, index) => ({ x: index, label: point.referenciaEm ? date(point.referenciaEm) : `${index + 1}`, value: point.valorAtual })) ?? []; }
 function visualFixture() { const composicao: ComposicaoCarteira[] = [{ posicaoId: 1, acaoId: 1, mercado: 'BRASIL', classificacaoAlocacao: 'ACOES_BRASIL', ticker: 'PETR4', nomeEmpresa: 'Petrobras', quantidade: 1000, precoMedio: 33.2, cotacaoAtual: 36.9, dataHoraCotacao: null, valorInvestido: 33200, valorAtual: 36900, resultado: 3700, rentabilidadePercentual: 11.14, moeda: 'BRL' }, { posicaoId: 2, acaoId: 2, mercado: 'BRASIL', classificacaoAlocacao: 'ACOES_BRASIL', ticker: 'ITUB4', nomeEmpresa: 'Itaú Unibanco', quantidade: 500, precoMedio: 31.1, cotacaoAtual: 32.15, dataHoraCotacao: null, valorInvestido: 15550, valorAtual: 16075, resultado: 525, rentabilidadePercentual: 3.38, moeda: 'BRL' }, { posicaoId: 3, acaoId: 3, mercado: 'BRASIL', classificacaoAlocacao: 'ACOES_BRASIL', ticker: 'VALE3', nomeEmpresa: 'Vale', quantidade: 200, precoMedio: 62, cotacaoAtual: 61.2, dataHoraCotacao: null, valorInvestido: 12400, valorAtual: 12240, resultado: -160, rentabilidadePercentual: -1.29, moeda: 'BRL' }, { posicaoId: 4, acaoId: 4, mercado: 'BRASIL', classificacaoAlocacao: 'ACOES_BRASIL', ticker: 'MXRF11', nomeEmpresa: 'Maxi Renda', quantidade: 1000, precoMedio: 10, cotacaoAtual: 10.11, dataHoraCotacao: null, valorInvestido: 10000, valorAtual: 10110, resultado: 110, rentabilidadePercentual: 1.1, moeda: 'BRL' }]; const dashboard: DashboardCarteira = { carteiraId: 1, valorInvestido: 385000, valorAtual: 428750, resultado: 42860, rentabilidadePercentual: 11.12, ultimaAtualizacao: '2025-10-15T10:24:00Z', quantidadeAtivos: 4, composicao }; const evolution = Array.from({ length: 28 }, (_, index) => ({ referenciaEm: new Date(2025, index, 1).toISOString(), valorInvestido: 300000, valorAtual: 300000 + index * 4700 + (index % 4) * 2800, disponibilidade: 'AVAILABLE' as const })); const income: IncomeSummary = { recebidosUltimosDozeMeses: 12480, proximosProventos: null, referenciaEm: '2025-10-15', disponibilidade: 'AVAILABLE' }; return { dashboard, evolution, income, sales: [] as Venda[] }; }
+
+export function resolveDashboardTone(value: number | null | undefined): FinancialTone {
+  if (value == null || value === 0) return 'neutral';
+  return value > 0 ? 'positive' : 'negative';
+}
+
+export function resolveDashboardState(value: number | null | undefined, query: { isLoading: boolean; isError: boolean }, unavailable = false): FinancialState {
+  if (query.isLoading) return 'loading';
+  if (query.isError) return 'error';
+  if (unavailable) return 'unavailable';
+  return value == null ? 'unavailable' : 'normal';
+}
 
 export function DashboardPage({ visual = false }: { visual?: boolean }) {
   const { user } = useAuth(); const navigate = useNavigate(); const fixture = visual ? visualFixture() : null; const [selectedId, setSelectedId] = useState<number | null>(fixture?.dashboard.carteiraId ?? null); const [period, setPeriod] = useState('12M'); const [sortAsc, setSortAsc] = useState(true); const [activeClass, setActiveClass] = useState<string | null>(null); const [positionFilter, setPositionFilter] = useState('all'); const [chartHover, setChartHover] = useState<number | null>(null); const [chartExpanded, setChartExpanded] = useState(false);
@@ -90,6 +64,9 @@ export function DashboardPage({ visual = false }: { visual?: boolean }) {
   }, [evolution, period]);
   if (!visual && portfolios.isLoading) return <LoadingState label="Carregando carteiras…"/>; if (!visual && portfolios.isError) return <ErrorState message="Não foi possível carregar suas carteiras." retry={() => void portfolios.refetch()}/>; if (!dashboard) return <EmptyState title="Nenhuma carteira selecionada" detail="Crie ou selecione uma carteira para começar."/>;
   const variation = pct(dashboard.rentabilidadePercentual); const lastSale = sales.slice().sort((a, b) => b.dataVenda.localeCompare(a.dataVenda)).slice(0, 4);
+  const portfolioTrend = evolution?.filter(point => Number.isFinite(point.valorAtual)).map(point => point.valorAtual) ?? null;
+  const dashboardState = (value: number | null | undefined) => resolveDashboardState(value, dashboardQuery);
+  const incomeState = resolveDashboardState(income?.recebidosUltimosDozeMeses, incomeQuery, income?.disponibilidade === 'UNAVAILABLE');
   const refreshDashboard = async () => { if (visual) return; await portfolios.refetch(); await indicators.refetch(); if (portfolioId !== null) { await dashboardQuery.refetch(); await evolutionQuery.refetch(); await incomeQuery.refetch(); await salesQuery.refetch(); } };
   const chartMin = Math.min(...chart.map(point => point.value));
   const chartMax = Math.max(...chart.map(point => point.value));
